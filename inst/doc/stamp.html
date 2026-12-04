@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Stamp</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Stamp</h1>
+
+
+
+<div id="the-problem" class="section level1 unnumbered">
+<h1 class="unnumbered">The Problem</h1>
+<p>You have multiple input files produced by different processes. You
+want to read, process, and save derived artifacts while capturing.</p>
+<p>Let’s simulate the data and folder structure:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Use development build when interactive *and* explicitly enabled via env var.</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>dev_mode <span class="ot">&lt;-</span> (<span class="fu">Sys.getenv</span>(<span class="st">&quot;DEV_VIGNETTES&quot;</span>, <span class="st">&quot;false&quot;</span>) <span class="sc">==</span> <span class="st">&quot;true&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="cf">if</span> (dev_mode <span class="sc">&amp;&amp;</span> <span class="fu">requireNamespace</span>(<span class="st">&quot;pkgload&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  pkgload<span class="sc">::</span><span class="fu">load_all</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    <span class="at">export_all =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="at">helpers =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="at">attach_testthat =</span> <span class="cn">FALSE</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  )</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="co"># fall back to the installed package (the path CRAN, CI, and pkgdown take)</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="fu">library</span>(stamp)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt; Attaching package: &#39;data.table&#39;</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt; The following object is masked from &#39;package:base&#39;:</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt;     %notin%</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>old_opts <span class="ot">&lt;-</span> <span class="fu">st_opts_get</span>()</span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>old_alias <span class="ot">&lt;-</span> <span class="fu">st_alias_get</span>()</span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="co"># Create an isolated temporary root so all writes occur outside the package tree.</span></span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co"># Use a short name to avoid long path issues on Windows (PATH_MAX = 260).</span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a>root_dir <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;s&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">dir_create</span>()</span>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a><span class="co"># Initialize stamp under this temp root</span></span>
+<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a><span class="fu">st_init</span>(<span class="at">root =</span> root_dir)</span>
+<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a><span class="co">#&gt; ℹ Rebasing default alias to new folder.</span></span>
+<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a><span class="co">#&gt;   Existing:</span></span>
+<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/.stamp</span></span>
+<span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a><span class="co">#&gt;   Requested:</span></span>
+<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/.stamp</span></span>
+<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a><span class="co">#&gt; ✔ stamp initialized</span></span>
+<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a><span class="co">#&gt;   alias: default</span></span>
+<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a><span class="co">#&gt;   root:</span></span>
+<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de</span></span>
+<span id="cb1-40"><a href="#cb1-40" tabindex="-1"></a><span class="co">#&gt;   state:</span></span>
+<span id="cb1-41"><a href="#cb1-41" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/.stamp</span></span>
+<span id="cb1-42"><a href="#cb1-42" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" tabindex="-1"></a><span class="co"># Helper: list only data files with known extensions to avoid locks/sidecars</span></span>
+<span id="cb1-44"><a href="#cb1-44" tabindex="-1"></a><span class="co"># Returns relative paths from alias root (suitable for st_load)</span></span>
+<span id="cb1-45"><a href="#cb1-45" tabindex="-1"></a>data_files <span class="ot">&lt;-</span> <span class="cf">function</span>(dir) {</span>
+<span id="cb1-46"><a href="#cb1-46" tabindex="-1"></a>  <span class="co"># Convert dir to relative path from root_dir if it&#39;s absolute</span></span>
+<span id="cb1-47"><a href="#cb1-47" tabindex="-1"></a>  rel_dir <span class="ot">&lt;-</span> <span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">is_absolute_path</span>(dir)) {</span>
+<span id="cb1-48"><a href="#cb1-48" tabindex="-1"></a>    <span class="fu">as.character</span>(fs<span class="sc">::</span><span class="fu">path_rel</span>(dir, <span class="at">start =</span> root_dir))</span>
+<span id="cb1-49"><a href="#cb1-49" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb1-50"><a href="#cb1-50" tabindex="-1"></a>    dir</span>
+<span id="cb1-51"><a href="#cb1-51" tabindex="-1"></a>  }</span>
+<span id="cb1-52"><a href="#cb1-52" tabindex="-1"></a>  </span>
+<span id="cb1-53"><a href="#cb1-53" tabindex="-1"></a>  <span class="co"># Get absolute path for listing</span></span>
+<span id="cb1-54"><a href="#cb1-54" tabindex="-1"></a>  abs_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(root_dir, rel_dir)</span>
+<span id="cb1-55"><a href="#cb1-55" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">dir_exists</span>(abs_dir)) {</span>
+<span id="cb1-56"><a href="#cb1-56" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">character</span>(<span class="dv">0</span>))</span>
+<span id="cb1-57"><a href="#cb1-57" tabindex="-1"></a>  }</span>
+<span id="cb1-58"><a href="#cb1-58" tabindex="-1"></a>  </span>
+<span id="cb1-59"><a href="#cb1-59" tabindex="-1"></a>  f <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">dir_ls</span>(abs_dir)</span>
+<span id="cb1-60"><a href="#cb1-60" tabindex="-1"></a>  ext <span class="ot">&lt;-</span> <span class="fu">tolower</span>(fs<span class="sc">::</span><span class="fu">path_ext</span>(f))</span>
+<span id="cb1-61"><a href="#cb1-61" tabindex="-1"></a>  allowed <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;qs2&quot;</span>, <span class="st">&quot;rds&quot;</span>, <span class="st">&quot;csv&quot;</span>, <span class="st">&quot;fst&quot;</span>, <span class="st">&quot;json&quot;</span>)</span>
+<span id="cb1-62"><a href="#cb1-62" tabindex="-1"></a>  f <span class="ot">&lt;-</span> f[ext <span class="sc">%in%</span> allowed]</span>
+<span id="cb1-63"><a href="#cb1-63" tabindex="-1"></a>  </span>
+<span id="cb1-64"><a href="#cb1-64" tabindex="-1"></a>  <span class="co"># Return relative paths from root_dir</span></span>
+<span id="cb1-65"><a href="#cb1-65" tabindex="-1"></a>  <span class="fu">as.character</span>(fs<span class="sc">::</span><span class="fu">path_rel</span>(f, <span class="at">start =</span> root_dir))</span>
+<span id="cb1-66"><a href="#cb1-66" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="the-solution" class="section level1 unnumbered">
+<h1 class="unnumbered">The Solution</h1>
+<div id="harmonizing-economic-indicators-with-versioning-lineage" class="section level2">
+<h2>Harmonizing Economic Indicators with Versioning &amp; Lineage</h2>
+<p>We walk through a realistic data engineering scenario: several
+country/year micro datasets and macro indicators must be combined into a
+standardized output table. We want:</p>
+<ol style="list-style-type: decimal">
+<li>Consistent saving, versioning, and timestamp metadata for each input
+artifact.</li>
+<li>Explicit primary keys (PK) recorded on disk.</li>
+<li>A derived summary table saved with full lineage (parents
+listed).</li>
+<li>Demonstrating how a single input change propagates using
+<code>st_is_stale()</code>, <code>st_plan_rebuild()</code>, and
+<code>st_rebuild()</code>.</li>
+<li>Adding new data (ARG 2015) and observing minimal recomputation.</li>
+</ol>
+<ul>
+<li><p>Countries/years for welfare (micro) data: COL2010, COL2012,
+MEX2010, MEX2015, PRY2011, PRY2014.</p></li>
+<li><p>Reporting levels:</p>
+<ul>
+<li>COL and MEX: both <code>urban</code> and <code>rural</code>.</li>
+<li>PRY: only <code>national</code>.</li>
+</ul></li>
+<li><p>Macro data (CPI, GDP, population) exist for COL, MEX, PRY, BRA,
+ARG (2010–2015). CPI &amp; population have all three reporting levels
+(<code>national</code>, <code>urban</code>, <code>rural</code>) for
+every country-year.</p></li>
+</ul>
+</div>
+<div id="simulate-and-save-input-micro-data" class="section level2">
+<h2>1. Simulate and Save Input Micro Data</h2>
+<p>We’ll create small synthetic micro datasets with columns:
+<code>country</code>, <code>year</code>, <code>reporting_level</code>,
+<code>hh_id</code>, <code>welfare</code>, <code>weight</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>welfare_specs <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="at">country =</span> <span class="fu">c</span>(<span class="st">&quot;COL&quot;</span>, <span class="st">&quot;COL&quot;</span>, <span class="st">&quot;MEX&quot;</span>, <span class="st">&quot;MEX&quot;</span>, <span class="st">&quot;PRY&quot;</span>, <span class="st">&quot;PRY&quot;</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">2010</span>, <span class="dv">2012</span>, <span class="dv">2010</span>, <span class="dv">2015</span>, <span class="dv">2011</span>, <span class="dv">2014</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>mk_reporting <span class="ot">&lt;-</span> <span class="cf">function</span>(cty) {</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="cf">if</span> (cty <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;COL&quot;</span>, <span class="st">&quot;MEX&quot;</span>)) <span class="fu">c</span>(<span class="st">&quot;urban&quot;</span>, <span class="st">&quot;rural&quot;</span>) <span class="cf">else</span> <span class="fu">c</span>(<span class="st">&quot;national&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>}</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>simulate_welfare <span class="ot">&lt;-</span> <span class="cf">function</span>(country, year) {</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  rl <span class="ot">&lt;-</span> <span class="fu">mk_reporting</span>(country)</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  <span class="co"># 200 households per reporting level</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>  dt_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(rl, <span class="cf">function</span>(rlev) {</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>    n <span class="ot">&lt;-</span> <span class="dv">200</span><span class="dt">L</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>    <span class="fu">data.table</span>(</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>      <span class="at">country =</span> country,</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>      <span class="at">year =</span> year,</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>      <span class="at">reporting_level =</span> rlev,</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>      <span class="at">hh_id =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%s_%s_%s_%03d&quot;</span>, country, year, rlev, <span class="fu">seq_len</span>(n)),</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>      <span class="at">welfare =</span> <span class="fu">round</span>(</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>        <span class="fu">rlnorm</span>(n, <span class="at">meanlog =</span> <span class="fu">log</span>(<span class="dv">1000</span> <span class="sc">+</span> year) <span class="sc">-</span> <span class="dv">7</span>, <span class="at">sdlog =</span> <span class="fl">0.5</span>),</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>        <span class="dv">2</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>      ),</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>      <span class="at">weight =</span> <span class="fu">runif</span>(n, <span class="fl">0.5</span>, <span class="dv">2</span>)</span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>    )</span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>  })</span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a>  <span class="fu">rbindlist</span>(dt_list)</span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a>}</span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a>welfare_paths <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(welfare_specs))) {</span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a>  row <span class="ot">&lt;-</span> welfare_specs[i, ]</span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a>  dt <span class="ot">&lt;-</span> <span class="fu">simulate_welfare</span>(row<span class="sc">$</span>country, row<span class="sc">$</span>year)</span>
+<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a>  fn <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">&quot;data/welfare/%s_%d.qs2&quot;</span>, row<span class="sc">$</span>country, row<span class="sc">$</span>year)</span>
+<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a>  <span class="co"># Primary key columns include household id for uniqueness</span></span>
+<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a>  <span class="fu">st_save</span>(</span>
+<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a>    dt,</span>
+<span id="cb2-39"><a href="#cb2-39" tabindex="-1"></a>    fn,</span>
+<span id="cb2-40"><a href="#cb2-40" tabindex="-1"></a>    <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>, <span class="st">&quot;hh_id&quot;</span>),</span>
+<span id="cb2-41"><a href="#cb2-41" tabindex="-1"></a>    <span class="at">domain =</span> <span class="st">&quot;welfare&quot;</span>,</span>
+<span id="cb2-42"><a href="#cb2-42" tabindex="-1"></a>    <span class="at">alias =</span> <span class="cn">NULL</span></span>
+<span id="cb2-43"><a href="#cb2-43" tabindex="-1"></a>  )</span>
+<span id="cb2-44"><a href="#cb2-44" tabindex="-1"></a>  welfare_paths[[<span class="fu">length</span>(welfare_paths) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> fn</span>
+<span id="cb2-45"><a href="#cb2-45" tabindex="-1"></a>}</span>
+<span id="cb2-46"><a href="#cb2-46" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb2-47"><a href="#cb2-47" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2010.qs2&#39;</span></span>
+<span id="cb2-48"><a href="#cb2-48" tabindex="-1"></a><span class="co">#&gt;   @ version 5335ba9fdee56f57</span></span>
+<span id="cb2-49"><a href="#cb2-49" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb2-50"><a href="#cb2-50" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2012.qs2&#39;</span></span>
+<span id="cb2-51"><a href="#cb2-51" tabindex="-1"></a><span class="co">#&gt;   @ version 692a7dd5faab9944</span></span>
+<span id="cb2-52"><a href="#cb2-52" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb2-53"><a href="#cb2-53" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2010.qs2&#39;</span></span>
+<span id="cb2-54"><a href="#cb2-54" tabindex="-1"></a><span class="co">#&gt;   @ version 1f1f90157be66d48</span></span>
+<span id="cb2-55"><a href="#cb2-55" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb2-56"><a href="#cb2-56" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2015.qs2&#39;</span></span>
+<span id="cb2-57"><a href="#cb2-57" tabindex="-1"></a><span class="co">#&gt;   @ version ae38cfad1b299b20</span></span>
+<span id="cb2-58"><a href="#cb2-58" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb2-59"><a href="#cb2-59" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2011.qs2&#39;</span></span>
+<span id="cb2-60"><a href="#cb2-60" tabindex="-1"></a><span class="co">#&gt;   @ version a93d117a58a2989e</span></span>
+<span id="cb2-61"><a href="#cb2-61" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb2-62"><a href="#cb2-62" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2014.qs2&#39;</span></span>
+<span id="cb2-63"><a href="#cb2-63" tabindex="-1"></a><span class="co">#&gt;   @ version 828ea4ab934dbaeb</span></span>
+<span id="cb2-64"><a href="#cb2-64" tabindex="-1"></a><span class="fu">unlist</span>(welfare_paths)</span>
+<span id="cb2-65"><a href="#cb2-65" tabindex="-1"></a><span class="co">#&gt; [1] &quot;data/welfare/COL_2010.qs2&quot; &quot;data/welfare/COL_2012.qs2&quot;</span></span>
+<span id="cb2-66"><a href="#cb2-66" tabindex="-1"></a><span class="co">#&gt; [3] &quot;data/welfare/MEX_2010.qs2&quot; &quot;data/welfare/MEX_2015.qs2&quot;</span></span>
+<span id="cb2-67"><a href="#cb2-67" tabindex="-1"></a><span class="co">#&gt; [5] &quot;data/welfare/PRY_2011.qs2&quot; &quot;data/welfare/PRY_2014.qs2&quot;</span></span></code></pre></div>
+<p>Each call to <code>st_save()</code> assigns a version id (if content
+differs) and writes sidecar metadata including PK.</p>
+<p>Inspect one artifact:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">st_info</span>(<span class="st">&quot;data/welfare/COL_2010.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; $sidecar</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; $sidecar$path</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2010.qs2&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; $sidecar$format</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;qs2&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; $sidecar$created_at</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;2026-11-12T16:27:29.257850Z&quot;</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; $sidecar$size_bytes</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; [1] 4795</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; $sidecar$content_hash</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; [1] &quot;5780152e3bedc476&quot;</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; $sidecar$code_hash</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; NULL</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; $sidecar$file_hash</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; NULL</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt; $sidecar$code_label</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; NULL</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; $sidecar$parents</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt; list()</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt; $sidecar$attrs</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt; $sidecar$attrs$stamp_data_table</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt; $sidecar$attrs$stamp_data_table$version</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt; $sidecar$attrs$stamp_data_table$key</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co">#&gt; list()</span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a><span class="co">#&gt; $sidecar$pk</span></span>
+<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a><span class="co">#&gt; $sidecar$pk$keys</span></span>
+<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a><span class="co">#&gt; [1] &quot;country&quot;         &quot;year&quot;            &quot;reporting_level&quot; &quot;hh_id&quot;          </span></span>
+<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a><span class="co">#&gt; $sidecar$domain</span></span>
+<span id="cb3-46"><a href="#cb3-46" tabindex="-1"></a><span class="co">#&gt; [1] &quot;welfare&quot;</span></span>
+<span id="cb3-47"><a href="#cb3-47" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-48"><a href="#cb3-48" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-49"><a href="#cb3-49" tabindex="-1"></a><span class="co">#&gt; $catalog</span></span>
+<span id="cb3-50"><a href="#cb3-50" tabindex="-1"></a><span class="co">#&gt; $catalog$latest_version_id</span></span>
+<span id="cb3-51"><a href="#cb3-51" tabindex="-1"></a><span class="co">#&gt; [1] &quot;5335ba9fdee56f57&quot;</span></span>
+<span id="cb3-52"><a href="#cb3-52" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-53"><a href="#cb3-53" tabindex="-1"></a><span class="co">#&gt; $catalog$n_versions</span></span>
+<span id="cb3-54"><a href="#cb3-54" tabindex="-1"></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb3-55"><a href="#cb3-55" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-56"><a href="#cb3-56" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-57"><a href="#cb3-57" tabindex="-1"></a><span class="co">#&gt; $snapshot_dir</span></span>
+<span id="cb3-58"><a href="#cb3-58" tabindex="-1"></a><span class="co">#&gt; /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2010.qs2/versions/5335ba9fdee56f57</span></span>
+<span id="cb3-59"><a href="#cb3-59" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-60"><a href="#cb3-60" tabindex="-1"></a><span class="co">#&gt; $parents</span></span>
+<span id="cb3-61"><a href="#cb3-61" tabindex="-1"></a><span class="co">#&gt; list()</span></span></code></pre></div>
+</div>
+<div id="simulate-and-save-macro-data-cpi-gdp-population" class="section level2">
+<h2>2. Simulate and Save Macro Data (CPI, GDP, Population)</h2>
+<p>CPI &amp; population are reporting-level granular; GDP is
+country-year only.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="dv">2010</span><span class="sc">:</span><span class="dv">2015</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>countries_macro <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;COL&quot;</span>, <span class="st">&quot;MEX&quot;</span>, <span class="st">&quot;PRY&quot;</span>, <span class="st">&quot;BRA&quot;</span>, <span class="st">&quot;ARG&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>levels_all <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;national&quot;</span>, <span class="st">&quot;urban&quot;</span>, <span class="st">&quot;rural&quot;</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>simulate_cpi <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">CJ</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>    <span class="at">country =</span> countries_macro,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>    <span class="at">year =</span> years,</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>    <span class="at">reporting_level =</span> levels_all</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  )</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>  out[, cpi <span class="sc">:=</span> <span class="fu">round</span>(<span class="fu">runif</span>(.N, <span class="dv">80</span>, <span class="dv">140</span>), <span class="dv">2</span>)]</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>  out</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>}</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>simulate_population <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">CJ</span>(</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>    <span class="at">country =</span> countries_macro,</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>    <span class="at">year =</span> years,</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>    <span class="at">reporting_level =</span> levels_all</span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>  )</span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>  out[, population <span class="sc">:=</span> <span class="fu">round</span>(<span class="fu">runif</span>(.N, <span class="fl">5e5</span>, <span class="fl">20e6</span>))]</span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>  out</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>}</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a>simulate_gdp <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">CJ</span>(<span class="at">country =</span> countries_macro, <span class="at">year =</span> years)</span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a>  out[, gdp <span class="sc">:=</span> <span class="fu">round</span>(<span class="fu">runif</span>(.N, <span class="fl">1e9</span>, <span class="fl">5e11</span>))]</span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a>  out</span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a>}</span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a></span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a>cpi <span class="ot">&lt;-</span> <span class="fu">simulate_cpi</span>()</span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">simulate_population</span>()</span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a>gdp <span class="ot">&lt;-</span> <span class="fu">simulate_gdp</span>()</span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a></span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="fu">st_save</span>(</span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a>  cpi,</span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a>  <span class="st">&quot;data/macro/cpi.qs2&quot;</span>,</span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a>  <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>),</span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a>  <span class="at">domain =</span> <span class="st">&quot;macro&quot;</span>,</span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a>  <span class="at">alias =</span> <span class="cn">NULL</span></span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a>)</span>
+<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb4-43"><a href="#cb4-43" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/cpi.qs2&#39;</span></span>
+<span id="cb4-44"><a href="#cb4-44" tabindex="-1"></a><span class="co">#&gt;   @ version d05a1573d6708ee4</span></span>
+<span id="cb4-45"><a href="#cb4-45" tabindex="-1"></a><span class="fu">st_save</span>(</span>
+<span id="cb4-46"><a href="#cb4-46" tabindex="-1"></a>  pop,</span>
+<span id="cb4-47"><a href="#cb4-47" tabindex="-1"></a>  <span class="st">&quot;data/macro/population.qs2&quot;</span>,</span>
+<span id="cb4-48"><a href="#cb4-48" tabindex="-1"></a>  <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>),</span>
+<span id="cb4-49"><a href="#cb4-49" tabindex="-1"></a>  <span class="at">domain =</span> <span class="st">&quot;macro&quot;</span>,</span>
+<span id="cb4-50"><a href="#cb4-50" tabindex="-1"></a>  <span class="at">alias =</span> <span class="cn">NULL</span></span>
+<span id="cb4-51"><a href="#cb4-51" tabindex="-1"></a>)</span>
+<span id="cb4-52"><a href="#cb4-52" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb4-53"><a href="#cb4-53" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/population.qs2&#39;</span></span>
+<span id="cb4-54"><a href="#cb4-54" tabindex="-1"></a><span class="co">#&gt;   @ version 24e6f06c7db0e27f</span></span>
+<span id="cb4-55"><a href="#cb4-55" tabindex="-1"></a><span class="fu">st_save</span>(</span>
+<span id="cb4-56"><a href="#cb4-56" tabindex="-1"></a>  gdp,</span>
+<span id="cb4-57"><a href="#cb4-57" tabindex="-1"></a>  <span class="st">&quot;data/macro/gdp.qs2&quot;</span>,</span>
+<span id="cb4-58"><a href="#cb4-58" tabindex="-1"></a>  <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>),</span>
+<span id="cb4-59"><a href="#cb4-59" tabindex="-1"></a>  <span class="at">domain =</span> <span class="st">&quot;macro&quot;</span>,</span>
+<span id="cb4-60"><a href="#cb4-60" tabindex="-1"></a>  <span class="at">alias =</span> <span class="cn">NULL</span></span>
+<span id="cb4-61"><a href="#cb4-61" tabindex="-1"></a>)</span>
+<span id="cb4-62"><a href="#cb4-62" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb4-63"><a href="#cb4-63" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/gdp.qs2&#39;</span></span>
+<span id="cb4-64"><a href="#cb4-64" tabindex="-1"></a><span class="co">#&gt;   @ version 02eab91794e6ef1e</span></span></code></pre></div>
+<p>Version listing for CPI:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">st_versions</span>(<span class="st">&quot;data/macro/cpi.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt;          version_id      artifact_id     content_hash code_hash size_bytes</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;              &lt;char&gt;           &lt;char&gt;           &lt;char&gt;    &lt;char&gt;      &lt;num&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; 1: d05a1573d6708ee4 63404f9c9238230f b678a67494dd3300      &lt;NA&gt;        886</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;                     created_at sidecar_format</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt;                         &lt;char&gt;         &lt;char&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 1: 2026-11-12T16:27:29.531056Z           json</span></span></code></pre></div>
+</div>
+<div id="aggregation-function-foo-and-output-table" class="section level2">
+<h2>3. Aggregation Function <code>foo()</code> and Output Table</h2>
+<p>We compute per <code>(country, year, reporting_level)</code> welfare
+statistics and merge with CPI, GDP, population. We demonstrate loading
+inputs inside the function for self-containment.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>foo <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="co"># Load all welfare micro artifacts (only recognized data files)</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  welfare_files <span class="ot">&lt;-</span> <span class="fu">data_files</span>(<span class="st">&quot;data/welfare&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(welfare_files) <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;No welfare files found; returning empty table.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>    <span class="fu">return</span>(data.table<span class="sc">::</span><span class="fu">data.table</span>())</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  }</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  wf <span class="ot">&lt;-</span> <span class="fu">rbindlist</span>(<span class="fu">lapply</span>(welfare_files, st_load))</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  stats <span class="ot">&lt;-</span> wf[,</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>    .(</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>      <span class="at">welfare_mean =</span> <span class="fu">weighted.mean</span>(welfare, weight),</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>      <span class="at">welfare_median =</span> <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">median</span>(welfare)),</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>      <span class="at">welfare_sd =</span> stats<span class="sc">::</span><span class="fu">sd</span>(welfare),</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>      <span class="at">welfare_n =</span> .N</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>    ),</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>    by <span class="ot">=</span> .(country, year, reporting_level)</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>  ]</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>  cpi <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/cpi.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>  gdp <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/gdp.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>  pop <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/population.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>  <span class="co"># Merge; CPI &amp; population contain rows not present in welfare; keep welfare rows only</span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">merge</span>(</span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a>    stats,</span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a>    cpi,</span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>),</span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a>    <span class="at">all.x =</span> <span class="cn">TRUE</span></span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a>  )</span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">merge</span>(</span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a>    out,</span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a>    pop,</span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>),</span>
+<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a>    <span class="at">all.x =</span> <span class="cn">TRUE</span></span>
+<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a>  )</span>
+<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">merge</span>(out, gdp, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>), <span class="at">all.x =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a>  <span class="fu">setcolorder</span>(</span>
+<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a>    out,</span>
+<span id="cb6-40"><a href="#cb6-40" tabindex="-1"></a>    <span class="fu">c</span>(</span>
+<span id="cb6-41"><a href="#cb6-41" tabindex="-1"></a>      <span class="st">&quot;country&quot;</span>,</span>
+<span id="cb6-42"><a href="#cb6-42" tabindex="-1"></a>      <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb6-43"><a href="#cb6-43" tabindex="-1"></a>      <span class="st">&quot;reporting_level&quot;</span>,</span>
+<span id="cb6-44"><a href="#cb6-44" tabindex="-1"></a>      <span class="st">&quot;welfare_mean&quot;</span>,</span>
+<span id="cb6-45"><a href="#cb6-45" tabindex="-1"></a>      <span class="st">&quot;welfare_median&quot;</span>,</span>
+<span id="cb6-46"><a href="#cb6-46" tabindex="-1"></a>      <span class="st">&quot;welfare_sd&quot;</span>,</span>
+<span id="cb6-47"><a href="#cb6-47" tabindex="-1"></a>      <span class="st">&quot;welfare_n&quot;</span>,</span>
+<span id="cb6-48"><a href="#cb6-48" tabindex="-1"></a>      <span class="st">&quot;cpi&quot;</span>,</span>
+<span id="cb6-49"><a href="#cb6-49" tabindex="-1"></a>      <span class="st">&quot;gdp&quot;</span>,</span>
+<span id="cb6-50"><a href="#cb6-50" tabindex="-1"></a>      <span class="st">&quot;population&quot;</span></span>
+<span id="cb6-51"><a href="#cb6-51" tabindex="-1"></a>    )</span>
+<span id="cb6-52"><a href="#cb6-52" tabindex="-1"></a>  )</span>
+<span id="cb6-53"><a href="#cb6-53" tabindex="-1"></a>  out</span>
+<span id="cb6-54"><a href="#cb6-54" tabindex="-1"></a>}</span>
+<span id="cb6-55"><a href="#cb6-55" tabindex="-1"></a></span>
+<span id="cb6-56"><a href="#cb6-56" tabindex="-1"></a><span class="co"># Call foo() to compute summary (empty if no data found)</span></span>
+<span id="cb6-57"><a href="#cb6-57" tabindex="-1"></a>summary_table <span class="ot">&lt;-</span> <span class="fu">foo</span>()</span>
+<span id="cb6-58"><a href="#cb6-58" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb6-59"><a href="#cb6-59" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2010.qs2&#39;</span></span>
+<span id="cb6-60"><a href="#cb6-60" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb6-61"><a href="#cb6-61" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2012.qs2&#39;</span></span>
+<span id="cb6-62"><a href="#cb6-62" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb6-63"><a href="#cb6-63" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2010.qs2&#39;</span></span>
+<span id="cb6-64"><a href="#cb6-64" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb6-65"><a href="#cb6-65" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2015.qs2&#39;</span></span>
+<span id="cb6-66"><a href="#cb6-66" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb6-67"><a href="#cb6-67" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2011.qs2&#39;</span></span>
+<span id="cb6-68"><a href="#cb6-68" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb6-69"><a href="#cb6-69" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2014.qs2&#39;</span></span>
+<span id="cb6-70"><a href="#cb6-70" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb6-71"><a href="#cb6-71" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/cpi.qs2&#39;</span></span>
+<span id="cb6-72"><a href="#cb6-72" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb6-73"><a href="#cb6-73" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/gdp.qs2&#39;</span></span>
+<span id="cb6-74"><a href="#cb6-74" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb6-75"><a href="#cb6-75" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/population.qs2&#39;</span></span>
+<span id="cb6-76"><a href="#cb6-76" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(summary_table) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb6-77"><a href="#cb6-77" tabindex="-1"></a>  <span class="fu">head</span>(summary_table)</span>
+<span id="cb6-78"><a href="#cb6-78" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb6-79"><a href="#cb6-79" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Summary table is empty; ensure welfare data was saved.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb6-80"><a href="#cb6-80" tabindex="-1"></a>  summary_table</span>
+<span id="cb6-81"><a href="#cb6-81" tabindex="-1"></a>}</span>
+<span id="cb6-82"><a href="#cb6-82" tabindex="-1"></a><span class="co">#&gt; Key: &lt;country, year&gt;</span></span>
+<span id="cb6-83"><a href="#cb6-83" tabindex="-1"></a><span class="co">#&gt;    country  year reporting_level welfare_mean welfare_median welfare_sd</span></span>
+<span id="cb6-84"><a href="#cb6-84" tabindex="-1"></a><span class="co">#&gt;     &lt;char&gt; &lt;int&gt;          &lt;char&gt;        &lt;num&gt;          &lt;num&gt;      &lt;num&gt;</span></span>
+<span id="cb6-85"><a href="#cb6-85" tabindex="-1"></a><span class="co">#&gt; 1:     COL  2010           rural     3.188479          2.895   1.604006</span></span>
+<span id="cb6-86"><a href="#cb6-86" tabindex="-1"></a><span class="co">#&gt; 2:     COL  2010           urban     3.065242          2.665   1.681036</span></span>
+<span id="cb6-87"><a href="#cb6-87" tabindex="-1"></a><span class="co">#&gt; 3:     COL  2012           rural     3.265382          2.820   1.874445</span></span>
+<span id="cb6-88"><a href="#cb6-88" tabindex="-1"></a><span class="co">#&gt; 4:     COL  2012           urban     3.079695          2.770   1.630635</span></span>
+<span id="cb6-89"><a href="#cb6-89" tabindex="-1"></a><span class="co">#&gt; 5:     MEX  2010           rural     3.168705          2.755   1.709316</span></span>
+<span id="cb6-90"><a href="#cb6-90" tabindex="-1"></a><span class="co">#&gt; 6:     MEX  2010           urban     3.046251          2.710   1.606775</span></span>
+<span id="cb6-91"><a href="#cb6-91" tabindex="-1"></a><span class="co">#&gt;    welfare_n    cpi          gdp population</span></span>
+<span id="cb6-92"><a href="#cb6-92" tabindex="-1"></a><span class="co">#&gt;        &lt;int&gt;  &lt;num&gt;        &lt;num&gt;      &lt;num&gt;</span></span>
+<span id="cb6-93"><a href="#cb6-93" tabindex="-1"></a><span class="co">#&gt; 1:       200 123.61 361603690112   19101893</span></span>
+<span id="cb6-94"><a href="#cb6-94" tabindex="-1"></a><span class="co">#&gt; 2:       200  95.98 361603690112   11372838</span></span>
+<span id="cb6-95"><a href="#cb6-95" tabindex="-1"></a><span class="co">#&gt; 3:       200  87.10 188367075631    4903047</span></span>
+<span id="cb6-96"><a href="#cb6-96" tabindex="-1"></a><span class="co">#&gt; 4:       200 110.23 188367075631   17324540</span></span>
+<span id="cb6-97"><a href="#cb6-97" tabindex="-1"></a><span class="co">#&gt; 5:       200 112.86  43774562485    9420639</span></span>
+<span id="cb6-98"><a href="#cb6-98" tabindex="-1"></a><span class="co">#&gt; 6:       200 101.51  43774562485    8465146</span></span></code></pre></div>
+<p>Save the summary with lineage: parents include all welfare micro
+datasets plus CPI/GDP/population.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Only save summary if it has data (i.e., welfare data was available)</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(summary_table) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  parent_paths <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>    <span class="fu">data_files</span>(<span class="st">&quot;data/welfare&quot;</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>    <span class="st">&quot;data/macro/cpi.qs2&quot;</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>    <span class="st">&quot;data/macro/gdp.qs2&quot;</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>    <span class="st">&quot;data/macro/population.qs2&quot;</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  )</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  parents <span class="ot">&lt;-</span> <span class="fu">lapply</span>(parent_paths, <span class="cf">function</span>(p) {</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">path =</span> p, <span class="at">version_id =</span> <span class="fu">st_latest</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>))</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>  })</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>  <span class="fu">st_save</span>(</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>    summary_table,</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>    <span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>,</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>    <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>),</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>    <span class="at">parents =</span> parents,</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>    <span class="at">domain =</span> <span class="st">&quot;summary&quot;</span>,</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>    <span class="at">alias =</span> <span class="cn">NULL</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>  )</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>  <span class="fu">st_lineage</span>(<span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>, <span class="at">depth =</span> <span class="dv">1</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Summary table is empty; skipping save and lineage demo.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>}</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2&#39;</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="co">#&gt;   @ version d695764deaacdbb8</span></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="co">#&gt;   level</span></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="co">#&gt; 1     1</span></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a><span class="co">#&gt; 2     1</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a><span class="co">#&gt; 3     1</span></span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a><span class="co">#&gt; 4     1</span></span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a><span class="co">#&gt; 5     1</span></span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a><span class="co">#&gt; 6     1</span></span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a><span class="co">#&gt; 7     1</span></span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a><span class="co">#&gt; 8     1</span></span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a><span class="co">#&gt; 9     1</span></span>
+<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a><span class="co">#&gt;                                                                                              child_path</span></span>
+<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a><span class="co">#&gt; 1 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a><span class="co">#&gt; 2 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a><span class="co">#&gt; 3 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a><span class="co">#&gt; 4 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a><span class="co">#&gt; 5 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb7-44"><a href="#cb7-44" tabindex="-1"></a><span class="co">#&gt; 6 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb7-45"><a href="#cb7-45" tabindex="-1"></a><span class="co">#&gt; 7 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb7-46"><a href="#cb7-46" tabindex="-1"></a><span class="co">#&gt; 8 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb7-47"><a href="#cb7-47" tabindex="-1"></a><span class="co">#&gt; 9 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb7-48"><a href="#cb7-48" tabindex="-1"></a><span class="co">#&gt;      child_version</span></span>
+<span id="cb7-49"><a href="#cb7-49" tabindex="-1"></a><span class="co">#&gt; 1 d695764deaacdbb8</span></span>
+<span id="cb7-50"><a href="#cb7-50" tabindex="-1"></a><span class="co">#&gt; 2 d695764deaacdbb8</span></span>
+<span id="cb7-51"><a href="#cb7-51" tabindex="-1"></a><span class="co">#&gt; 3 d695764deaacdbb8</span></span>
+<span id="cb7-52"><a href="#cb7-52" tabindex="-1"></a><span class="co">#&gt; 4 d695764deaacdbb8</span></span>
+<span id="cb7-53"><a href="#cb7-53" tabindex="-1"></a><span class="co">#&gt; 5 d695764deaacdbb8</span></span>
+<span id="cb7-54"><a href="#cb7-54" tabindex="-1"></a><span class="co">#&gt; 6 d695764deaacdbb8</span></span>
+<span id="cb7-55"><a href="#cb7-55" tabindex="-1"></a><span class="co">#&gt; 7 d695764deaacdbb8</span></span>
+<span id="cb7-56"><a href="#cb7-56" tabindex="-1"></a><span class="co">#&gt; 8 d695764deaacdbb8</span></span>
+<span id="cb7-57"><a href="#cb7-57" tabindex="-1"></a><span class="co">#&gt; 9 d695764deaacdbb8</span></span>
+<span id="cb7-58"><a href="#cb7-58" tabindex="-1"></a><span class="co">#&gt;                                                                                                                        parent_path</span></span>
+<span id="cb7-59"><a href="#cb7-59" tabindex="-1"></a><span class="co">#&gt; 1 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/COL_2010.qs2</span></span>
+<span id="cb7-60"><a href="#cb7-60" tabindex="-1"></a><span class="co">#&gt; 2 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/COL_2012.qs2</span></span>
+<span id="cb7-61"><a href="#cb7-61" tabindex="-1"></a><span class="co">#&gt; 3 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/MEX_2010.qs2</span></span>
+<span id="cb7-62"><a href="#cb7-62" tabindex="-1"></a><span class="co">#&gt; 4 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/MEX_2015.qs2</span></span>
+<span id="cb7-63"><a href="#cb7-63" tabindex="-1"></a><span class="co">#&gt; 5 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/PRY_2011.qs2</span></span>
+<span id="cb7-64"><a href="#cb7-64" tabindex="-1"></a><span class="co">#&gt; 6 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/PRY_2014.qs2</span></span>
+<span id="cb7-65"><a href="#cb7-65" tabindex="-1"></a><span class="co">#&gt; 7        /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/cpi.qs2</span></span>
+<span id="cb7-66"><a href="#cb7-66" tabindex="-1"></a><span class="co">#&gt; 8        /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/gdp.qs2</span></span>
+<span id="cb7-67"><a href="#cb7-67" tabindex="-1"></a><span class="co">#&gt; 9 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/population.qs2</span></span>
+<span id="cb7-68"><a href="#cb7-68" tabindex="-1"></a><span class="co">#&gt;     parent_version</span></span>
+<span id="cb7-69"><a href="#cb7-69" tabindex="-1"></a><span class="co">#&gt; 1 5335ba9fdee56f57</span></span>
+<span id="cb7-70"><a href="#cb7-70" tabindex="-1"></a><span class="co">#&gt; 2 692a7dd5faab9944</span></span>
+<span id="cb7-71"><a href="#cb7-71" tabindex="-1"></a><span class="co">#&gt; 3 1f1f90157be66d48</span></span>
+<span id="cb7-72"><a href="#cb7-72" tabindex="-1"></a><span class="co">#&gt; 4 ae38cfad1b299b20</span></span>
+<span id="cb7-73"><a href="#cb7-73" tabindex="-1"></a><span class="co">#&gt; 5 a93d117a58a2989e</span></span>
+<span id="cb7-74"><a href="#cb7-74" tabindex="-1"></a><span class="co">#&gt; 6 828ea4ab934dbaeb</span></span>
+<span id="cb7-75"><a href="#cb7-75" tabindex="-1"></a><span class="co">#&gt; 7 d05a1573d6708ee4</span></span>
+<span id="cb7-76"><a href="#cb7-76" tabindex="-1"></a><span class="co">#&gt; 8 02eab91794e6ef1e</span></span>
+<span id="cb7-77"><a href="#cb7-77" tabindex="-1"></a><span class="co">#&gt; 9 24e6f06c7db0e27f</span></span></code></pre></div>
+<p>Note: to make provenance explicit, pass the producing function as
+<code>code=</code> so <code>st_save()</code> records the function hash.
+Below we demonstrate both patterns: <code>foo()</code> loads its own
+data, while <code>bar()</code> accepts pre-loaded objects and is saved
+with <code>code = bar</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Variant that accepts loaded objects (preferred for testability and clarity)</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>bar <span class="ot">&lt;-</span> <span class="cf">function</span>(welfare_list, cpi_tbl, gdp_tbl, pop_tbl) {</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(welfare_list) <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;No welfare data provided; returning empty table.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>    <span class="fu">return</span>(data.table<span class="sc">::</span><span class="fu">data.table</span>())</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  }</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  wf <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">rbindlist</span>(welfare_list)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  stats <span class="ot">&lt;-</span> wf[,</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>    .(</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>      <span class="at">welfare_mean =</span> <span class="fu">weighted.mean</span>(welfare, weight),</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>      <span class="at">welfare_median =</span> <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">median</span>(welfare)),</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>      <span class="at">welfare_sd =</span> stats<span class="sc">::</span><span class="fu">sd</span>(welfare),</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>      <span class="at">welfare_n =</span> .N</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>    ),</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>    by <span class="ot">=</span> .(country, year, reporting_level)</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>  ]</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">merge</span>(</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>    stats,</span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>    cpi_tbl,</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>),</span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>    <span class="at">all.x =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a>  )</span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">merge</span>(</span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a>    out,</span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a>    pop_tbl,</span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>),</span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a>    <span class="at">all.x =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a>  )</span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">merge</span>(out, gdp_tbl, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>), <span class="at">all.x =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a>  <span class="fu">setcolorder</span>(</span>
+<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a>    out,</span>
+<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a>    <span class="fu">c</span>(</span>
+<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a>      <span class="st">&quot;country&quot;</span>,</span>
+<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a>      <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a>      <span class="st">&quot;reporting_level&quot;</span>,</span>
+<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a>      <span class="st">&quot;welfare_mean&quot;</span>,</span>
+<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a>      <span class="st">&quot;welfare_median&quot;</span>,</span>
+<span id="cb8-39"><a href="#cb8-39" tabindex="-1"></a>      <span class="st">&quot;welfare_sd&quot;</span>,</span>
+<span id="cb8-40"><a href="#cb8-40" tabindex="-1"></a>      <span class="st">&quot;welfare_n&quot;</span>,</span>
+<span id="cb8-41"><a href="#cb8-41" tabindex="-1"></a>      <span class="st">&quot;cpi&quot;</span>,</span>
+<span id="cb8-42"><a href="#cb8-42" tabindex="-1"></a>      <span class="st">&quot;gdp&quot;</span>,</span>
+<span id="cb8-43"><a href="#cb8-43" tabindex="-1"></a>      <span class="st">&quot;population&quot;</span></span>
+<span id="cb8-44"><a href="#cb8-44" tabindex="-1"></a>    )</span>
+<span id="cb8-45"><a href="#cb8-45" tabindex="-1"></a>  )</span>
+<span id="cb8-46"><a href="#cb8-46" tabindex="-1"></a>  out</span>
+<span id="cb8-47"><a href="#cb8-47" tabindex="-1"></a>}</span>
+<span id="cb8-48"><a href="#cb8-48" tabindex="-1"></a></span>
+<span id="cb8-49"><a href="#cb8-49" tabindex="-1"></a><span class="co"># Example: load inputs outside the worker and call bar()</span></span>
+<span id="cb8-50"><a href="#cb8-50" tabindex="-1"></a>welfare_files <span class="ot">&lt;-</span> <span class="fu">data_files</span>(<span class="st">&quot;data/welfare&quot;</span>)</span>
+<span id="cb8-51"><a href="#cb8-51" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(welfare_files) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb8-52"><a href="#cb8-52" tabindex="-1"></a>  welfare_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(welfare_files, st_load)</span>
+<span id="cb8-53"><a href="#cb8-53" tabindex="-1"></a>  cpi_tbl <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/cpi.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb8-54"><a href="#cb8-54" tabindex="-1"></a>  gdp_tbl <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/gdp.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb8-55"><a href="#cb8-55" tabindex="-1"></a>  pop_tbl <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/population.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb8-56"><a href="#cb8-56" tabindex="-1"></a></span>
+<span id="cb8-57"><a href="#cb8-57" tabindex="-1"></a>  summary_table2 <span class="ot">&lt;-</span> <span class="fu">bar</span>(welfare_list, cpi_tbl, gdp_tbl, pop_tbl)</span>
+<span id="cb8-58"><a href="#cb8-58" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(summary_table2) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb8-59"><a href="#cb8-59" tabindex="-1"></a>    parent_paths <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb8-60"><a href="#cb8-60" tabindex="-1"></a>      <span class="fu">data_files</span>(<span class="st">&quot;data/welfare&quot;</span>),</span>
+<span id="cb8-61"><a href="#cb8-61" tabindex="-1"></a>      <span class="st">&quot;data/macro/cpi.qs2&quot;</span>,</span>
+<span id="cb8-62"><a href="#cb8-62" tabindex="-1"></a>      <span class="st">&quot;data/macro/gdp.qs2&quot;</span>,</span>
+<span id="cb8-63"><a href="#cb8-63" tabindex="-1"></a>      <span class="st">&quot;data/macro/population.qs2&quot;</span></span>
+<span id="cb8-64"><a href="#cb8-64" tabindex="-1"></a>    )</span>
+<span id="cb8-65"><a href="#cb8-65" tabindex="-1"></a>    parents <span class="ot">&lt;-</span> <span class="fu">lapply</span>(parent_paths, <span class="cf">function</span>(p) {</span>
+<span id="cb8-66"><a href="#cb8-66" tabindex="-1"></a>      <span class="fu">list</span>(<span class="at">path =</span> p, <span class="at">version_id =</span> <span class="fu">st_latest</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>))</span>
+<span id="cb8-67"><a href="#cb8-67" tabindex="-1"></a>    })</span>
+<span id="cb8-68"><a href="#cb8-68" tabindex="-1"></a>    <span class="fu">st_save</span>(</span>
+<span id="cb8-69"><a href="#cb8-69" tabindex="-1"></a>      summary_table2,</span>
+<span id="cb8-70"><a href="#cb8-70" tabindex="-1"></a>      <span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>,</span>
+<span id="cb8-71"><a href="#cb8-71" tabindex="-1"></a>      <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>),</span>
+<span id="cb8-72"><a href="#cb8-72" tabindex="-1"></a>      <span class="at">parents =</span> parents,</span>
+<span id="cb8-73"><a href="#cb8-73" tabindex="-1"></a>      <span class="at">code =</span> bar, <span class="co"># addition the function as parent so st_save() can track it</span></span>
+<span id="cb8-74"><a href="#cb8-74" tabindex="-1"></a>      <span class="at">domain =</span> <span class="st">&quot;summary&quot;</span>,</span>
+<span id="cb8-75"><a href="#cb8-75" tabindex="-1"></a>      <span class="at">alias =</span> <span class="cn">NULL</span></span>
+<span id="cb8-76"><a href="#cb8-76" tabindex="-1"></a>    )</span>
+<span id="cb8-77"><a href="#cb8-77" tabindex="-1"></a>    <span class="fu">st_lineage</span>(<span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>, <span class="at">depth =</span> <span class="dv">1</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb8-78"><a href="#cb8-78" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb8-79"><a href="#cb8-79" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;Summary table2 is empty; skipping save.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-80"><a href="#cb8-80" tabindex="-1"></a>  }</span>
+<span id="cb8-81"><a href="#cb8-81" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb8-82"><a href="#cb8-82" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;No welfare data to process in bar-and-save example.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-83"><a href="#cb8-83" tabindex="-1"></a>}</span>
+<span id="cb8-84"><a href="#cb8-84" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb8-85"><a href="#cb8-85" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2010.qs2&#39;</span></span>
+<span id="cb8-86"><a href="#cb8-86" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb8-87"><a href="#cb8-87" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2012.qs2&#39;</span></span>
+<span id="cb8-88"><a href="#cb8-88" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb8-89"><a href="#cb8-89" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2010.qs2&#39;</span></span>
+<span id="cb8-90"><a href="#cb8-90" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb8-91"><a href="#cb8-91" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2015.qs2&#39;</span></span>
+<span id="cb8-92"><a href="#cb8-92" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb8-93"><a href="#cb8-93" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2011.qs2&#39;</span></span>
+<span id="cb8-94"><a href="#cb8-94" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb8-95"><a href="#cb8-95" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2014.qs2&#39;</span></span>
+<span id="cb8-96"><a href="#cb8-96" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb8-97"><a href="#cb8-97" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/cpi.qs2&#39;</span></span>
+<span id="cb8-98"><a href="#cb8-98" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb8-99"><a href="#cb8-99" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/gdp.qs2&#39;</span></span>
+<span id="cb8-100"><a href="#cb8-100" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb8-101"><a href="#cb8-101" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/population.qs2&#39;</span></span>
+<span id="cb8-102"><a href="#cb8-102" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb8-103"><a href="#cb8-103" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2&#39;</span></span>
+<span id="cb8-104"><a href="#cb8-104" tabindex="-1"></a><span class="co">#&gt;   @ version e2563f0e159ff2c9</span></span>
+<span id="cb8-105"><a href="#cb8-105" tabindex="-1"></a><span class="co">#&gt;   level</span></span>
+<span id="cb8-106"><a href="#cb8-106" tabindex="-1"></a><span class="co">#&gt; 1     1</span></span>
+<span id="cb8-107"><a href="#cb8-107" tabindex="-1"></a><span class="co">#&gt; 2     1</span></span>
+<span id="cb8-108"><a href="#cb8-108" tabindex="-1"></a><span class="co">#&gt; 3     1</span></span>
+<span id="cb8-109"><a href="#cb8-109" tabindex="-1"></a><span class="co">#&gt; 4     1</span></span>
+<span id="cb8-110"><a href="#cb8-110" tabindex="-1"></a><span class="co">#&gt; 5     1</span></span>
+<span id="cb8-111"><a href="#cb8-111" tabindex="-1"></a><span class="co">#&gt; 6     1</span></span>
+<span id="cb8-112"><a href="#cb8-112" tabindex="-1"></a><span class="co">#&gt; 7     1</span></span>
+<span id="cb8-113"><a href="#cb8-113" tabindex="-1"></a><span class="co">#&gt; 8     1</span></span>
+<span id="cb8-114"><a href="#cb8-114" tabindex="-1"></a><span class="co">#&gt; 9     1</span></span>
+<span id="cb8-115"><a href="#cb8-115" tabindex="-1"></a><span class="co">#&gt;                                                                                              child_path</span></span>
+<span id="cb8-116"><a href="#cb8-116" tabindex="-1"></a><span class="co">#&gt; 1 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb8-117"><a href="#cb8-117" tabindex="-1"></a><span class="co">#&gt; 2 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb8-118"><a href="#cb8-118" tabindex="-1"></a><span class="co">#&gt; 3 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb8-119"><a href="#cb8-119" tabindex="-1"></a><span class="co">#&gt; 4 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb8-120"><a href="#cb8-120" tabindex="-1"></a><span class="co">#&gt; 5 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb8-121"><a href="#cb8-121" tabindex="-1"></a><span class="co">#&gt; 6 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb8-122"><a href="#cb8-122" tabindex="-1"></a><span class="co">#&gt; 7 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb8-123"><a href="#cb8-123" tabindex="-1"></a><span class="co">#&gt; 8 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb8-124"><a href="#cb8-124" tabindex="-1"></a><span class="co">#&gt; 9 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb8-125"><a href="#cb8-125" tabindex="-1"></a><span class="co">#&gt;      child_version</span></span>
+<span id="cb8-126"><a href="#cb8-126" tabindex="-1"></a><span class="co">#&gt; 1 e2563f0e159ff2c9</span></span>
+<span id="cb8-127"><a href="#cb8-127" tabindex="-1"></a><span class="co">#&gt; 2 e2563f0e159ff2c9</span></span>
+<span id="cb8-128"><a href="#cb8-128" tabindex="-1"></a><span class="co">#&gt; 3 e2563f0e159ff2c9</span></span>
+<span id="cb8-129"><a href="#cb8-129" tabindex="-1"></a><span class="co">#&gt; 4 e2563f0e159ff2c9</span></span>
+<span id="cb8-130"><a href="#cb8-130" tabindex="-1"></a><span class="co">#&gt; 5 e2563f0e159ff2c9</span></span>
+<span id="cb8-131"><a href="#cb8-131" tabindex="-1"></a><span class="co">#&gt; 6 e2563f0e159ff2c9</span></span>
+<span id="cb8-132"><a href="#cb8-132" tabindex="-1"></a><span class="co">#&gt; 7 e2563f0e159ff2c9</span></span>
+<span id="cb8-133"><a href="#cb8-133" tabindex="-1"></a><span class="co">#&gt; 8 e2563f0e159ff2c9</span></span>
+<span id="cb8-134"><a href="#cb8-134" tabindex="-1"></a><span class="co">#&gt; 9 e2563f0e159ff2c9</span></span>
+<span id="cb8-135"><a href="#cb8-135" tabindex="-1"></a><span class="co">#&gt;                                                                                                                        parent_path</span></span>
+<span id="cb8-136"><a href="#cb8-136" tabindex="-1"></a><span class="co">#&gt; 1 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/COL_2010.qs2</span></span>
+<span id="cb8-137"><a href="#cb8-137" tabindex="-1"></a><span class="co">#&gt; 2 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/COL_2012.qs2</span></span>
+<span id="cb8-138"><a href="#cb8-138" tabindex="-1"></a><span class="co">#&gt; 3 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/MEX_2010.qs2</span></span>
+<span id="cb8-139"><a href="#cb8-139" tabindex="-1"></a><span class="co">#&gt; 4 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/MEX_2015.qs2</span></span>
+<span id="cb8-140"><a href="#cb8-140" tabindex="-1"></a><span class="co">#&gt; 5 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/PRY_2011.qs2</span></span>
+<span id="cb8-141"><a href="#cb8-141" tabindex="-1"></a><span class="co">#&gt; 6 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/PRY_2014.qs2</span></span>
+<span id="cb8-142"><a href="#cb8-142" tabindex="-1"></a><span class="co">#&gt; 7        /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/cpi.qs2</span></span>
+<span id="cb8-143"><a href="#cb8-143" tabindex="-1"></a><span class="co">#&gt; 8        /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/gdp.qs2</span></span>
+<span id="cb8-144"><a href="#cb8-144" tabindex="-1"></a><span class="co">#&gt; 9 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/population.qs2</span></span>
+<span id="cb8-145"><a href="#cb8-145" tabindex="-1"></a><span class="co">#&gt;     parent_version</span></span>
+<span id="cb8-146"><a href="#cb8-146" tabindex="-1"></a><span class="co">#&gt; 1 5335ba9fdee56f57</span></span>
+<span id="cb8-147"><a href="#cb8-147" tabindex="-1"></a><span class="co">#&gt; 2 692a7dd5faab9944</span></span>
+<span id="cb8-148"><a href="#cb8-148" tabindex="-1"></a><span class="co">#&gt; 3 1f1f90157be66d48</span></span>
+<span id="cb8-149"><a href="#cb8-149" tabindex="-1"></a><span class="co">#&gt; 4 ae38cfad1b299b20</span></span>
+<span id="cb8-150"><a href="#cb8-150" tabindex="-1"></a><span class="co">#&gt; 5 a93d117a58a2989e</span></span>
+<span id="cb8-151"><a href="#cb8-151" tabindex="-1"></a><span class="co">#&gt; 6 828ea4ab934dbaeb</span></span>
+<span id="cb8-152"><a href="#cb8-152" tabindex="-1"></a><span class="co">#&gt; 7 d05a1573d6708ee4</span></span>
+<span id="cb8-153"><a href="#cb8-153" tabindex="-1"></a><span class="co">#&gt; 8 02eab91794e6ef1e</span></span>
+<span id="cb8-154"><a href="#cb8-154" tabindex="-1"></a><span class="co">#&gt; 9 24e6f06c7db0e27f</span></span></code></pre></div>
+<p>Handling multiple function dependencies</p>
+<p>If the output depends on more than one function (for example
+<code>foo()</code> calls <code>f1()</code> and <code>f2()</code>), you
+can provide a combined <code>code</code> metadata to
+<code>st_save()</code> that captures all producing functions.
+<code>st_save()</code> accepts any object for <code>code</code>; best
+practice is to pass a short list of the functions involved,
+e.g. <code>code = list(foo = foo, helper1 = f1, helper2 = f2)</code>.
+The package hashes <code>code</code> and records a
+<code>code_hash</code> in the sidecar so downstream
+<code>st_is_stale()</code> can detect changes in any contributor.</p>
+<p>Example pattern:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Provide multiple functions to st_save so code_hash changes if any of them change</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co"># st_save(x, path, code = list(foo = foo, helper1 = f1, helper2 = f2))</span></span></code></pre></div>
+</div>
+<div id="modify-cpi-col-2012-new-version-staleness" class="section level2">
+<h2>4. Modify CPI (COL 2012) → New Version &amp; Staleness</h2>
+<p>We change CPI for COL 2012 (all reporting levels) to illustrate a new
+version and stale downstream artifact.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>cpi2 <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/cpi.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/cpi.qs2&#39;</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>cpi2[country <span class="sc">==</span> <span class="st">&quot;COL&quot;</span> <span class="sc">&amp;</span> year <span class="sc">==</span> <span class="dv">2012</span>, cpi <span class="sc">:=</span> cpi <span class="sc">*</span> <span class="fl">1.05</span>] <span class="co"># 5% adjustment</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="fu">st_save</span>(cpi2, <span class="st">&quot;data/macro/cpi.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>) <span class="co"># new version recorded</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/cpi.qs2&#39;</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt;   @ version 93b530ec3948a4c3</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="fu">st_versions</span>(<span class="st">&quot;data/macro/cpi.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt;          version_id      artifact_id     content_hash code_hash size_bytes</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt;              &lt;char&gt;           &lt;char&gt;           &lt;char&gt;    &lt;char&gt;      &lt;num&gt;</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; 1: 93b530ec3948a4c3 63404f9c9238230f c19cc5c65b5774c0      &lt;NA&gt;        897</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; 2: d05a1573d6708ee4 63404f9c9238230f b678a67494dd3300      &lt;NA&gt;        886</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt; 3:             &lt;NA&gt;             &lt;NA&gt;             &lt;NA&gt;      &lt;NA&gt;         NA</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="co">#&gt;                     created_at sidecar_format</span></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co">#&gt;                         &lt;char&gt;         &lt;char&gt;</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co">#&gt; 1: 2026-11-12T16:27:30.216850Z           json</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a><span class="co">#&gt; 2: 2026-11-12T16:27:29.531056Z           json</span></span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co">#&gt; 3:                        &lt;NA&gt;           &lt;NA&gt;</span></span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="fu">st_is_stale</span>(<span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>) <span class="co"># should be TRUE</span></span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div id="builders-plans-and-rebuilds-concepts-and-how-we-use-them-here" class="section level2">
+<h2>Builders, plans and rebuilds — concepts and how we use them
+here</h2>
+<p>A short glossary and explanation of the concepts used in the examples
+above:</p>
+<ul>
+<li><p><strong>Artifact</strong>: a saved object on disk (one path
+managed by stamp).</p></li>
+<li><p><strong>Sidecar</strong>: metadata file beside each artifact
+(PKs, parents, code hash, domain, timestamps).</p></li>
+<li><p><strong>Version</strong>: immutable snapshot; new version id
+recorded when <code>st_save()</code> detects changed content.</p></li>
+<li><p><strong>Parent</strong>: pointer (path + version_id) to an
+upstream artifact used to produce a downstream artifact.</p></li>
+<li><p><strong>Lineage</strong>: directed graph linking artifacts via
+parent relationships; inspect with <code>st_lineage()</code>.</p></li>
+<li><p><strong>Builder</strong>: function registered with
+<code>st_register_builder(path, builder_fn)</code> that knows how to
+produce one artifact. Returns at least <code>x</code> (object to save)
+and <code>code</code> (function(s) used) so code changes trigger
+staleness.</p></li>
+<li><p><strong>Plan</strong>: result of <code>st_plan_rebuild()</code>
+describing which targets are stale (parents changed, code changed, or
+artifact missing) and thus need rebuilding.</p></li>
+<li><p><strong>Rebuild</strong>: executing a plan via
+<code>st_rebuild(plan)</code>; runs builders, saves artifacts, updates
+sidecars/versions.</p></li>
+</ul>
+<p>General idea - Register builders for reproducible targets. Builders
+should be deterministic and return the object to save (do not save
+directly inside the builder). - Use <code>st_plan_rebuild()</code> to
+compute what needs to be rebuilt (it inspects recorded parents and code
+hashes). - Inspect the plan, then call <code>st_rebuild()</code> to
+execute builders and record new versions.</p>
+<p>How this vignette implements those ideas - We register a builder for
+<code>out_summary_path</code> (see the
+<code>st_register_builder()</code> call below). That builder returns
+<code>list(x = foo(), code = foo, code_label = &quot;aggregate_welfare&quot;)</code>.
+- <code>st_plan_rebuild()</code> compares current parent version ids and
+the code hash of <code>foo</code> against what the sidecar recorded; if
+any parent or code changed the plan will mark the target as stale. -
+<code>st_rebuild(plan)</code> calls the registered builder, then
+<code>st_save()</code> persistently records the new artifact and sidecar
+(including the new <code>code_hash</code> and parent pointers). - This
+flow gives you a lightweight, auditable, and incremental pipeline:
+change an upstream artifact or a function and the plan will tell you
+what to rebuild.</p>
+<p>Practical tips and a small example - Builders should prefer to use
+the <code>parents</code> argument passed in (this avoids global state
+and makes builders easier to test). - If your target depends on multiple
+functions, pass them all in <code>code</code> so <code>st_save()</code>
+records a combined code hash:
+<code>code = list(foo = foo, helper = f1)</code>.</p>
+<p>Example builder that loads parents explicitly and returns multiple
+functions in <code>code</code>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Example: register a builder that uses the provided `parents` list and avoids global loads</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>summary_path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(root_dir, <span class="st">&quot;outputs&quot;</span>, <span class="st">&quot;welfare_summary.qs2&quot;</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">st_register_builder</span>(summary_path, <span class="cf">function</span>(path, parents) {</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="co"># parents is a list of lists: each element has $path and $version_id</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="co"># Filter parent paths to identify welfare inputs vs macro inputs, then load them</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  welfare_parent_paths <span class="ot">&lt;-</span> <span class="fu">vapply</span>(</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>    parents,</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>    <span class="cf">function</span>(p) <span class="fu">grepl</span>(<span class="st">&quot;welfare&quot;</span>, p<span class="sc">$</span>path),</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>    <span class="fu">logical</span>(<span class="dv">1</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>  )</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>  welfare_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(parents[welfare_parent_paths], <span class="cf">function</span>(p) {</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>    <span class="fu">st_load</span>(p<span class="sc">$</span>path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>  })</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>  cpi_tbl <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/cpi.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a>  gdp_tbl <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/gdp.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a>  pop_tbl <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/population.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a></span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a>  <span class="co"># Produce the output using a helper function (bar) that accepts pre-loaded inputs</span></span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">bar</span>(welfare_list, cpi_tbl, gdp_tbl, pop_tbl)</span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a>  <span class="co"># Return the produced object plus code metadata (capture both producer and helpers)</span></span>
+<span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a>    <span class="at">x =</span> out,</span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a>    <span class="at">code =</span> <span class="fu">list</span>(<span class="at">bar =</span> bar), <span class="co"># include helpers as needed</span></span>
+<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a>    <span class="at">code_label =</span> <span class="st">&quot;aggregate_welfare&quot;</span></span>
+<span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a>  )</span>
+<span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a>})</span>
+<span id="cb11-29"><a href="#cb11-29" tabindex="-1"></a><span class="co">#&gt; ✔ Registered builder for</span></span>
+<span id="cb11-30"><a href="#cb11-30" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb11-31"><a href="#cb11-31" tabindex="-1"></a><span class="co">#&gt;   (default)</span></span></code></pre></div>
+<p>Inspect the plan before running it:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">st_plan_rebuild</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">targets =</span> <span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">include_targets =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">mode =</span> <span class="st">&quot;strict&quot;</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="fu">print</span>(plan)</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;   level                        path         reason latest_version_before</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; 1     0 outputs/welfare_summary.qs2 parent_changed      e2563f0e159ff2c9</span></span></code></pre></div>
+<p>Run the plan to execute the builders and record new versions:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">st_rebuild</span>(plan)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; ✔ Rebuild level 0: 1 artifact</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt;   • outputs/welfare_summary.qs2 (parent_changed)</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; Warning: FAILED: ✖ Absolute path</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; &#39;/private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/COL_2010.qs2&#39;</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; is not under alias root. ℹ Alias &quot;default&quot; root:</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de&#39; ℹ</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; Provide a relative path or an absolute path under the alias root.</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; ✔ Rebuild summary</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt;   failed 1</span></span></code></pre></div>
+<p>This example shows the recommended pattern: load from
+<code>parents</code>, call a pure worker (like <code>bar()</code>), and
+return <code>x</code> and <code>code</code>. That ensures
+<code>st_rebuild()</code> can uniformly save artifacts, record lineage,
+and compute <code>code_hash</code> changes for future incremental
+rebuilds.</p>
+<p>Plan &amp; rebuild using a registered builder for the summary
+artifact.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">st_register_builder</span>(summary_path, <span class="cf">function</span>(path, parents) {</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">x =</span> <span class="fu">foo</span>(), <span class="at">code =</span> foo, <span class="at">code_label =</span> <span class="st">&quot;aggregate_welfare&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>})</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; ✔ Registered builder for</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt;   (default)</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">st_plan_rebuild</span>(</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  <span class="at">targets =</span> <span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>,</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>  <span class="at">include_targets =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>  <span class="at">mode =</span> <span class="st">&quot;strict&quot;</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>)</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>plan</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt;   level                        path         reason latest_version_before</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co">#&gt; 1     0 outputs/welfare_summary.qs2 parent_changed      e2563f0e159ff2c9</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="fu">st_rebuild</span>(plan)</span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="co">#&gt; ✔ Rebuild level 0: 1 artifact</span></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="co">#&gt;   • outputs/welfare_summary.qs2 (parent_changed)</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2010.qs2&#39;</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2012.qs2&#39;</span></span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2010.qs2&#39;</span></span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2015.qs2&#39;</span></span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2011.qs2&#39;</span></span>
+<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb14-30"><a href="#cb14-30" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2014.qs2&#39;</span></span>
+<span id="cb14-31"><a href="#cb14-31" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb14-32"><a href="#cb14-32" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/cpi.qs2&#39;</span></span>
+<span id="cb14-33"><a href="#cb14-33" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb14-34"><a href="#cb14-34" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/gdp.qs2&#39;</span></span>
+<span id="cb14-35"><a href="#cb14-35" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb14-36"><a href="#cb14-36" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/population.qs2&#39;</span></span>
+<span id="cb14-37"><a href="#cb14-37" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb14-38"><a href="#cb14-38" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2&#39;</span></span>
+<span id="cb14-39"><a href="#cb14-39" tabindex="-1"></a><span class="co">#&gt;   @ version 2d9526be1d0c918b</span></span>
+<span id="cb14-40"><a href="#cb14-40" tabindex="-1"></a><span class="co">#&gt; OK @ version 2d9526be1d0c918b</span></span>
+<span id="cb14-41"><a href="#cb14-41" tabindex="-1"></a><span class="co">#&gt; ✔ Rebuild summary</span></span>
+<span id="cb14-42"><a href="#cb14-42" tabindex="-1"></a><span class="co">#&gt;   built 1</span></span>
+<span id="cb14-43"><a href="#cb14-43" tabindex="-1"></a><span class="fu">st_lineage</span>(<span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>, <span class="at">depth =</span> <span class="dv">1</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb14-44"><a href="#cb14-44" tabindex="-1"></a><span class="co">#&gt;   level</span></span>
+<span id="cb14-45"><a href="#cb14-45" tabindex="-1"></a><span class="co">#&gt; 1     1</span></span>
+<span id="cb14-46"><a href="#cb14-46" tabindex="-1"></a><span class="co">#&gt; 2     1</span></span>
+<span id="cb14-47"><a href="#cb14-47" tabindex="-1"></a><span class="co">#&gt; 3     1</span></span>
+<span id="cb14-48"><a href="#cb14-48" tabindex="-1"></a><span class="co">#&gt; 4     1</span></span>
+<span id="cb14-49"><a href="#cb14-49" tabindex="-1"></a><span class="co">#&gt; 5     1</span></span>
+<span id="cb14-50"><a href="#cb14-50" tabindex="-1"></a><span class="co">#&gt; 6     1</span></span>
+<span id="cb14-51"><a href="#cb14-51" tabindex="-1"></a><span class="co">#&gt; 7     1</span></span>
+<span id="cb14-52"><a href="#cb14-52" tabindex="-1"></a><span class="co">#&gt; 8     1</span></span>
+<span id="cb14-53"><a href="#cb14-53" tabindex="-1"></a><span class="co">#&gt; 9     1</span></span>
+<span id="cb14-54"><a href="#cb14-54" tabindex="-1"></a><span class="co">#&gt;                                                                                              child_path</span></span>
+<span id="cb14-55"><a href="#cb14-55" tabindex="-1"></a><span class="co">#&gt; 1 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-56"><a href="#cb14-56" tabindex="-1"></a><span class="co">#&gt; 2 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-57"><a href="#cb14-57" tabindex="-1"></a><span class="co">#&gt; 3 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-58"><a href="#cb14-58" tabindex="-1"></a><span class="co">#&gt; 4 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-59"><a href="#cb14-59" tabindex="-1"></a><span class="co">#&gt; 5 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-60"><a href="#cb14-60" tabindex="-1"></a><span class="co">#&gt; 6 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-61"><a href="#cb14-61" tabindex="-1"></a><span class="co">#&gt; 7 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-62"><a href="#cb14-62" tabindex="-1"></a><span class="co">#&gt; 8 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-63"><a href="#cb14-63" tabindex="-1"></a><span class="co">#&gt; 9 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb14-64"><a href="#cb14-64" tabindex="-1"></a><span class="co">#&gt;      child_version</span></span>
+<span id="cb14-65"><a href="#cb14-65" tabindex="-1"></a><span class="co">#&gt; 1 2d9526be1d0c918b</span></span>
+<span id="cb14-66"><a href="#cb14-66" tabindex="-1"></a><span class="co">#&gt; 2 2d9526be1d0c918b</span></span>
+<span id="cb14-67"><a href="#cb14-67" tabindex="-1"></a><span class="co">#&gt; 3 2d9526be1d0c918b</span></span>
+<span id="cb14-68"><a href="#cb14-68" tabindex="-1"></a><span class="co">#&gt; 4 2d9526be1d0c918b</span></span>
+<span id="cb14-69"><a href="#cb14-69" tabindex="-1"></a><span class="co">#&gt; 5 2d9526be1d0c918b</span></span>
+<span id="cb14-70"><a href="#cb14-70" tabindex="-1"></a><span class="co">#&gt; 6 2d9526be1d0c918b</span></span>
+<span id="cb14-71"><a href="#cb14-71" tabindex="-1"></a><span class="co">#&gt; 7 2d9526be1d0c918b</span></span>
+<span id="cb14-72"><a href="#cb14-72" tabindex="-1"></a><span class="co">#&gt; 8 2d9526be1d0c918b</span></span>
+<span id="cb14-73"><a href="#cb14-73" tabindex="-1"></a><span class="co">#&gt; 9 2d9526be1d0c918b</span></span>
+<span id="cb14-74"><a href="#cb14-74" tabindex="-1"></a><span class="co">#&gt;                                                                                                                        parent_path</span></span>
+<span id="cb14-75"><a href="#cb14-75" tabindex="-1"></a><span class="co">#&gt; 1 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/COL_2010.qs2</span></span>
+<span id="cb14-76"><a href="#cb14-76" tabindex="-1"></a><span class="co">#&gt; 2 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/COL_2012.qs2</span></span>
+<span id="cb14-77"><a href="#cb14-77" tabindex="-1"></a><span class="co">#&gt; 3 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/MEX_2010.qs2</span></span>
+<span id="cb14-78"><a href="#cb14-78" tabindex="-1"></a><span class="co">#&gt; 4 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/MEX_2015.qs2</span></span>
+<span id="cb14-79"><a href="#cb14-79" tabindex="-1"></a><span class="co">#&gt; 5 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/PRY_2011.qs2</span></span>
+<span id="cb14-80"><a href="#cb14-80" tabindex="-1"></a><span class="co">#&gt; 6 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/PRY_2014.qs2</span></span>
+<span id="cb14-81"><a href="#cb14-81" tabindex="-1"></a><span class="co">#&gt; 7        /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/cpi.qs2</span></span>
+<span id="cb14-82"><a href="#cb14-82" tabindex="-1"></a><span class="co">#&gt; 8        /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/gdp.qs2</span></span>
+<span id="cb14-83"><a href="#cb14-83" tabindex="-1"></a><span class="co">#&gt; 9 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/population.qs2</span></span>
+<span id="cb14-84"><a href="#cb14-84" tabindex="-1"></a><span class="co">#&gt;     parent_version</span></span>
+<span id="cb14-85"><a href="#cb14-85" tabindex="-1"></a><span class="co">#&gt; 1 5335ba9fdee56f57</span></span>
+<span id="cb14-86"><a href="#cb14-86" tabindex="-1"></a><span class="co">#&gt; 2 692a7dd5faab9944</span></span>
+<span id="cb14-87"><a href="#cb14-87" tabindex="-1"></a><span class="co">#&gt; 3 1f1f90157be66d48</span></span>
+<span id="cb14-88"><a href="#cb14-88" tabindex="-1"></a><span class="co">#&gt; 4 ae38cfad1b299b20</span></span>
+<span id="cb14-89"><a href="#cb14-89" tabindex="-1"></a><span class="co">#&gt; 5 a93d117a58a2989e</span></span>
+<span id="cb14-90"><a href="#cb14-90" tabindex="-1"></a><span class="co">#&gt; 6 828ea4ab934dbaeb</span></span>
+<span id="cb14-91"><a href="#cb14-91" tabindex="-1"></a><span class="co">#&gt; 7 93b530ec3948a4c3</span></span>
+<span id="cb14-92"><a href="#cb14-92" tabindex="-1"></a><span class="co">#&gt; 8 02eab91794e6ef1e</span></span>
+<span id="cb14-93"><a href="#cb14-93" tabindex="-1"></a><span class="co">#&gt; 9 24e6f06c7db0e27f</span></span></code></pre></div>
+</div>
+<div id="add-new-data-arg-2015-welfare" class="section level2">
+<h2>5. Add New Data (ARG 2015 Welfare)</h2>
+<p>We introduce a new welfare dataset (ARG 2015) which appears in macro
+tables already. Only the summary rows for ARG 2015 will be newly
+added.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>dt_arg_2015 <span class="ot">&lt;-</span> <span class="fu">simulate_welfare</span>(<span class="st">&quot;ARG&quot;</span>, <span class="dv">2015</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">st_save</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  dt_arg_2015,</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="st">&quot;data/welfare/ARG_2015.qs2&quot;</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>, <span class="st">&quot;hh_id&quot;</span>),</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  <span class="at">domain =</span> <span class="st">&quot;welfare&quot;</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>  <span class="at">alias =</span> <span class="cn">NULL</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>)</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/ARG_2015.qs2&#39;</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt;   @ version 6be3532d19c96d1e</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co"># Only recompute and save summary if we have welfare data</span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(<span class="fu">data_files</span>(<span class="st">&quot;data/welfare&quot;</span>)) <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> <span class="fu">nrow</span>(summary_table) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a>  parents2 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(</span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a>    <span class="fu">c</span>(</span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a>      <span class="fu">data_files</span>(<span class="st">&quot;data/welfare&quot;</span>),</span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a>      <span class="st">&quot;data/macro/cpi.qs2&quot;</span>,</span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a>      <span class="st">&quot;data/macro/gdp.qs2&quot;</span>,</span>
+<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a>      <span class="st">&quot;data/macro/population.qs2&quot;</span></span>
+<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a>    ),</span>
+<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a>    <span class="cf">function</span>(p) <span class="fu">list</span>(<span class="at">path =</span> p, <span class="at">version_id =</span> <span class="fu">st_latest</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>))</span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a>  )</span>
+<span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a>  summary_table_new <span class="ot">&lt;-</span> <span class="fu">foo</span>()</span>
+<span id="cb15-25"><a href="#cb15-25" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(summary_table_new) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb15-26"><a href="#cb15-26" tabindex="-1"></a>    <span class="fu">st_save</span>(</span>
+<span id="cb15-27"><a href="#cb15-27" tabindex="-1"></a>      summary_table_new,</span>
+<span id="cb15-28"><a href="#cb15-28" tabindex="-1"></a>      <span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>,</span>
+<span id="cb15-29"><a href="#cb15-29" tabindex="-1"></a>      <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>),</span>
+<span id="cb15-30"><a href="#cb15-30" tabindex="-1"></a>      <span class="at">parents =</span> parents2,</span>
+<span id="cb15-31"><a href="#cb15-31" tabindex="-1"></a>      <span class="at">domain =</span> <span class="st">&quot;summary&quot;</span>,</span>
+<span id="cb15-32"><a href="#cb15-32" tabindex="-1"></a>      <span class="at">alias =</span> <span class="cn">NULL</span></span>
+<span id="cb15-33"><a href="#cb15-33" tabindex="-1"></a>    )</span>
+<span id="cb15-34"><a href="#cb15-34" tabindex="-1"></a>    <span class="fu">head</span>(<span class="fu">st_load</span>(<span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>))</span>
+<span id="cb15-35"><a href="#cb15-35" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb15-36"><a href="#cb15-36" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;Summary table after adding ARG 2015 is empty; skipping save.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb15-37"><a href="#cb15-37" tabindex="-1"></a>  }</span>
+<span id="cb15-38"><a href="#cb15-38" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb15-39"><a href="#cb15-39" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Insufficient data to recompute summary.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb15-40"><a href="#cb15-40" tabindex="-1"></a>}</span>
+<span id="cb15-41"><a href="#cb15-41" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-42"><a href="#cb15-42" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/ARG_2015.qs2&#39;</span></span>
+<span id="cb15-43"><a href="#cb15-43" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-44"><a href="#cb15-44" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2010.qs2&#39;</span></span>
+<span id="cb15-45"><a href="#cb15-45" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-46"><a href="#cb15-46" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/COL_2012.qs2&#39;</span></span>
+<span id="cb15-47"><a href="#cb15-47" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-48"><a href="#cb15-48" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2010.qs2&#39;</span></span>
+<span id="cb15-49"><a href="#cb15-49" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-50"><a href="#cb15-50" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/MEX_2015.qs2&#39;</span></span>
+<span id="cb15-51"><a href="#cb15-51" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-52"><a href="#cb15-52" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2011.qs2&#39;</span></span>
+<span id="cb15-53"><a href="#cb15-53" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-54"><a href="#cb15-54" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/welfare/PRY_2014.qs2&#39;</span></span>
+<span id="cb15-55"><a href="#cb15-55" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-56"><a href="#cb15-56" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/cpi.qs2&#39;</span></span>
+<span id="cb15-57"><a href="#cb15-57" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-58"><a href="#cb15-58" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/gdp.qs2&#39;</span></span>
+<span id="cb15-59"><a href="#cb15-59" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-60"><a href="#cb15-60" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/data/macro/population.qs2&#39;</span></span>
+<span id="cb15-61"><a href="#cb15-61" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb15-62"><a href="#cb15-62" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2&#39;</span></span>
+<span id="cb15-63"><a href="#cb15-63" tabindex="-1"></a><span class="co">#&gt;   @ version 178ac8d6298c830c</span></span>
+<span id="cb15-64"><a href="#cb15-64" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded [qs2] ←</span></span>
+<span id="cb15-65"><a href="#cb15-65" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2&#39;</span></span>
+<span id="cb15-66"><a href="#cb15-66" tabindex="-1"></a><span class="co">#&gt; Key: &lt;country, year&gt;</span></span>
+<span id="cb15-67"><a href="#cb15-67" tabindex="-1"></a><span class="co">#&gt;    country  year reporting_level welfare_mean welfare_median welfare_sd</span></span>
+<span id="cb15-68"><a href="#cb15-68" tabindex="-1"></a><span class="co">#&gt;     &lt;char&gt; &lt;int&gt;          &lt;char&gt;        &lt;num&gt;          &lt;num&gt;      &lt;num&gt;</span></span>
+<span id="cb15-69"><a href="#cb15-69" tabindex="-1"></a><span class="co">#&gt; 1:     ARG  2015        national     3.150381          2.615   1.724803</span></span>
+<span id="cb15-70"><a href="#cb15-70" tabindex="-1"></a><span class="co">#&gt; 2:     COL  2010           rural     3.188479          2.895   1.604006</span></span>
+<span id="cb15-71"><a href="#cb15-71" tabindex="-1"></a><span class="co">#&gt; 3:     COL  2010           urban     3.065242          2.665   1.681036</span></span>
+<span id="cb15-72"><a href="#cb15-72" tabindex="-1"></a><span class="co">#&gt; 4:     COL  2012           rural     3.265382          2.820   1.874445</span></span>
+<span id="cb15-73"><a href="#cb15-73" tabindex="-1"></a><span class="co">#&gt; 5:     COL  2012           urban     3.079695          2.770   1.630635</span></span>
+<span id="cb15-74"><a href="#cb15-74" tabindex="-1"></a><span class="co">#&gt; 6:     MEX  2010           rural     3.168705          2.755   1.709316</span></span>
+<span id="cb15-75"><a href="#cb15-75" tabindex="-1"></a><span class="co">#&gt;    welfare_n      cpi          gdp population</span></span>
+<span id="cb15-76"><a href="#cb15-76" tabindex="-1"></a><span class="co">#&gt;        &lt;int&gt;    &lt;num&gt;        &lt;num&gt;      &lt;num&gt;</span></span>
+<span id="cb15-77"><a href="#cb15-77" tabindex="-1"></a><span class="co">#&gt; 1:       200 114.9600   3903279160   12517202</span></span>
+<span id="cb15-78"><a href="#cb15-78" tabindex="-1"></a><span class="co">#&gt; 2:       200 123.6100 361603690112   19101893</span></span>
+<span id="cb15-79"><a href="#cb15-79" tabindex="-1"></a><span class="co">#&gt; 3:       200  95.9800 361603690112   11372838</span></span>
+<span id="cb15-80"><a href="#cb15-80" tabindex="-1"></a><span class="co">#&gt; 4:       200  91.4550 188367075631    4903047</span></span>
+<span id="cb15-81"><a href="#cb15-81" tabindex="-1"></a><span class="co">#&gt; 5:       200 115.7415 188367075631   17324540</span></span>
+<span id="cb15-82"><a href="#cb15-82" tabindex="-1"></a><span class="co">#&gt; 6:       200 112.8600  43774562485    9420639</span></span></code></pre></div>
+</div>
+<div id="summary" class="section level2">
+<h2>6. Summary</h2>
+<p>We demonstrated:</p>
+<ul>
+<li>Saving multiple artifacts with PK metadata and automatic
+versioning.</li>
+<li>Building a derived summary with explicit lineage and rebuilding
+after an upstream change.</li>
+<li>Adding new data (ARG 2015) and incorporating it with minimal
+friction.</li>
+</ul>
+<p>Explore lineage further:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">st_lineage</span>(<span class="st">&quot;outputs/welfare_summary.qs2&quot;</span>, <span class="at">depth =</span> <span class="dv">2</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, ]</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt;    level</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; 1      1</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt; 2      1</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt; 3      1</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt; 4      1</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; 5      1</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt; 6      1</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; 7      1</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; 8      1</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt; 9      1</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt; 10     1</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt;                                                                                               child_path</span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co">#&gt; 1  /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt; 2  /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="co">#&gt; 3  /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="co">#&gt; 4  /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a><span class="co">#&gt; 5  /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a><span class="co">#&gt; 6  /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a><span class="co">#&gt; 7  /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a><span class="co">#&gt; 8  /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a><span class="co">#&gt; 9  /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-23"><a href="#cb16-23" tabindex="-1"></a><span class="co">#&gt; 10 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/s9404127006de/outputs/welfare_summary.qs2</span></span>
+<span id="cb16-24"><a href="#cb16-24" tabindex="-1"></a><span class="co">#&gt;       child_version</span></span>
+<span id="cb16-25"><a href="#cb16-25" tabindex="-1"></a><span class="co">#&gt; 1  178ac8d6298c830c</span></span>
+<span id="cb16-26"><a href="#cb16-26" tabindex="-1"></a><span class="co">#&gt; 2  178ac8d6298c830c</span></span>
+<span id="cb16-27"><a href="#cb16-27" tabindex="-1"></a><span class="co">#&gt; 3  178ac8d6298c830c</span></span>
+<span id="cb16-28"><a href="#cb16-28" tabindex="-1"></a><span class="co">#&gt; 4  178ac8d6298c830c</span></span>
+<span id="cb16-29"><a href="#cb16-29" tabindex="-1"></a><span class="co">#&gt; 5  178ac8d6298c830c</span></span>
+<span id="cb16-30"><a href="#cb16-30" tabindex="-1"></a><span class="co">#&gt; 6  178ac8d6298c830c</span></span>
+<span id="cb16-31"><a href="#cb16-31" tabindex="-1"></a><span class="co">#&gt; 7  178ac8d6298c830c</span></span>
+<span id="cb16-32"><a href="#cb16-32" tabindex="-1"></a><span class="co">#&gt; 8  178ac8d6298c830c</span></span>
+<span id="cb16-33"><a href="#cb16-33" tabindex="-1"></a><span class="co">#&gt; 9  178ac8d6298c830c</span></span>
+<span id="cb16-34"><a href="#cb16-34" tabindex="-1"></a><span class="co">#&gt; 10 178ac8d6298c830c</span></span>
+<span id="cb16-35"><a href="#cb16-35" tabindex="-1"></a><span class="co">#&gt;                                                                                                                         parent_path</span></span>
+<span id="cb16-36"><a href="#cb16-36" tabindex="-1"></a><span class="co">#&gt; 1  /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/ARG_2015.qs2</span></span>
+<span id="cb16-37"><a href="#cb16-37" tabindex="-1"></a><span class="co">#&gt; 2  /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/COL_2010.qs2</span></span>
+<span id="cb16-38"><a href="#cb16-38" tabindex="-1"></a><span class="co">#&gt; 3  /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/COL_2012.qs2</span></span>
+<span id="cb16-39"><a href="#cb16-39" tabindex="-1"></a><span class="co">#&gt; 4  /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/MEX_2010.qs2</span></span>
+<span id="cb16-40"><a href="#cb16-40" tabindex="-1"></a><span class="co">#&gt; 5  /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/MEX_2015.qs2</span></span>
+<span id="cb16-41"><a href="#cb16-41" tabindex="-1"></a><span class="co">#&gt; 6  /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/PRY_2011.qs2</span></span>
+<span id="cb16-42"><a href="#cb16-42" tabindex="-1"></a><span class="co">#&gt; 7  /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/welfare/PRY_2014.qs2</span></span>
+<span id="cb16-43"><a href="#cb16-43" tabindex="-1"></a><span class="co">#&gt; 8         /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/cpi.qs2</span></span>
+<span id="cb16-44"><a href="#cb16-44" tabindex="-1"></a><span class="co">#&gt; 9         /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/gdp.qs2</span></span>
+<span id="cb16-45"><a href="#cb16-45" tabindex="-1"></a><span class="co">#&gt; 10 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/data/macro/population.qs2</span></span>
+<span id="cb16-46"><a href="#cb16-46" tabindex="-1"></a><span class="co">#&gt;      parent_version</span></span>
+<span id="cb16-47"><a href="#cb16-47" tabindex="-1"></a><span class="co">#&gt; 1  6be3532d19c96d1e</span></span>
+<span id="cb16-48"><a href="#cb16-48" tabindex="-1"></a><span class="co">#&gt; 2  5335ba9fdee56f57</span></span>
+<span id="cb16-49"><a href="#cb16-49" tabindex="-1"></a><span class="co">#&gt; 3  692a7dd5faab9944</span></span>
+<span id="cb16-50"><a href="#cb16-50" tabindex="-1"></a><span class="co">#&gt; 4  1f1f90157be66d48</span></span>
+<span id="cb16-51"><a href="#cb16-51" tabindex="-1"></a><span class="co">#&gt; 5  ae38cfad1b299b20</span></span>
+<span id="cb16-52"><a href="#cb16-52" tabindex="-1"></a><span class="co">#&gt; 6  a93d117a58a2989e</span></span>
+<span id="cb16-53"><a href="#cb16-53" tabindex="-1"></a><span class="co">#&gt; 7  828ea4ab934dbaeb</span></span>
+<span id="cb16-54"><a href="#cb16-54" tabindex="-1"></a><span class="co">#&gt; 8  93b530ec3948a4c3</span></span>
+<span id="cb16-55"><a href="#cb16-55" tabindex="-1"></a><span class="co">#&gt; 9  02eab91794e6ef1e</span></span>
+<span id="cb16-56"><a href="#cb16-56" tabindex="-1"></a><span class="co">#&gt; 10 24e6f06c7db0e27f</span></span></code></pre></div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

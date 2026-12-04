@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>The .stamp Directory: Structure and Internals</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">The .stamp Directory: Structure and
+Internals</h1>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>The <code>.stamp/</code> directory is the <strong>persistent storage
+backend</strong> for the <code>stamp</code> package’s versioning system.
+This vignette explains:</p>
+<ol style="list-style-type: decimal">
+<li>How and when <code>.stamp/</code> is created</li>
+<li>Its internal directory structure</li>
+<li>How versioning and metadata work under the hood</li>
+<li>Troubleshooting common issues</li>
+</ol>
+<p><strong>Audience:</strong> This vignette serves both
+<strong>users</strong> (understanding what <code>.stamp</code> does) and
+<strong>developers</strong> (understanding internal implementation
+details).</p>
+<blockquote>
+<p>Architecture note</p>
+<p>Recent changes introduced alias-aware paths and a dedicated storage
+directory <code>.st_data/</code> under the project root. In this model:
+- <code>.stamp/</code> continues to store the catalog, locks, and
+immutable version snapshots. - <code>.st_data/</code> can hold artifact
+files when using storage-managed paths, while your code still refers to
+logical paths. - Paths passed to APIs must resolve under the current
+alias root (the directory you called <code>st_init()</code> on). Prefer
+saving within that root (e.g.,
+<code>fs::path(demo_dir, ...)</code>).</p>
+<p>The examples below use in-project paths to keep the focus on
+<code>.stamp/</code> internals.</p>
+</blockquote>
+<hr />
+</div>
+<div id="creation-and-initialization" class="section level2">
+<h2>1. Creation and Initialization</h2>
+<div id="creating-.stamp-with-st_init" class="section level3">
+<h3>1.1 Creating <code>.stamp/</code> with <code>st_init()</code></h3>
+<p>The <code>.stamp/</code> directory is created when you call
+<code>st_init()</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Create a temporary project directory for demonstration</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>demo_dir <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;stamp-demo-&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(demo_dir)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co"># Initialize stamp</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="fu">st_init</span>(demo_dir)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt; ℹ Rebasing default alias to new folder.</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt;   Existing:</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/.stamp</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;   Requested:</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/.stamp</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; ✔ stamp initialized</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt;   alias: default</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt;   root:</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt;   state:</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/.stamp</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co"># Inspect what was created</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_tree</span>(fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;.stamp&quot;</span>), <span class="at">recurse =</span> <span class="cn">TRUE</span>, <span class="at">all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a><span class="co">#&gt; /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/.stamp</span></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co">#&gt; ├── logs</span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="co">#&gt; └── temp</span></span></code></pre></div>
+<p><strong>What happens during initialization:</strong></p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Creates directory structure</strong> (if it doesn’t
+exist):</p>
+<ul>
+<li><code>.stamp/</code> - Root state directory</li>
+<li><code>.stamp/temp/</code> - Temporary files during atomic
+writes</li>
+<li><code>.stamp/logs/</code> - Future use for logging (currently
+unused)</li>
+</ul></li>
+<li><p><strong>Records project root</strong> in package state (in-memory
+reference)</p></li>
+<li><p><strong>Does NOT create or initialize</strong> the catalog yet -
+that happens on first save</p></li>
+</ol>
+</div>
+<div id="re-running-st_init-safe-and-non-destructive" class="section level3">
+<h3>1.2 Re-running <code>st_init()</code>: Safe and Non-Destructive</h3>
+<p><strong>Important:</strong> Running <code>st_init()</code> multiple
+times is <strong>safe</strong> and will <strong>NOT</strong> delete or
+overwrite existing version history.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Save an artifact to create version history</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>test_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">y =</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>])</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>test_path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;data&quot;</span>, <span class="st">&quot;test.qs2&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">st_save</span>(test_data, test_path)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2&#39;</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;   @ version 4d2c92a5abe4c9e9</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co"># Check versions exist</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>versions_before <span class="ot">&lt;-</span> <span class="fu">st_versions</span>(test_path)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="fu">nrow</span>(versions_before)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co"># Re-initialize (this is safe!)</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">st_init</span>(demo_dir)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; ✔ stamp initialized</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;   alias: default</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt;   root:</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt;   state:</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt;   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/.stamp</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co"># Version history is preserved</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>versions_after <span class="ot">&lt;-</span> <span class="fu">st_versions</span>(test_path)</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="fu">identical</span>(versions_before, versions_after)</span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p><strong>Why is this safe?</strong></p>
+<ul>
+<li><code>st_init()</code> only creates directories that don’t
+exist</li>
+<li>The catalog file (<code>catalog.qs2</code>) is read if present,
+never deleted</li>
+<li>Version snapshots in <code>versions/</code> are never touched by
+initialization</li>
+</ul>
+<hr />
+</div>
+</div>
+<div id="directory-structure-explained" class="section level2">
+<h2>2. Directory Structure Explained</h2>
+<div id="high-level-layout" class="section level3">
+<h3>2.1 High-Level Layout</h3>
+<pre><code>&lt;project-root&gt;/
+├── .stamp/                      # State directory (catalog, locks, temp)
+│   ├── catalog.qs2              # Central version registry
+│   ├── catalog.lock             # Lock file for concurrent access
+│   ├── temp/                    # Temporary files during atomic writes
+│   └── logs/                    # Reserved for future logging
+│
+├── results/                     # Your project structure (example)
+│   └── model.rds/               # Artifact directory
+│       ├── model.rds            # The actual artifact file
+│       ├── stmeta/              # Sidecar metadata directory
+│       │   ├── sidecar.json     # JSON metadata
+│       │   └── sidecar.qs2      # (optional) Binary metadata
+│       └── versions/            # Version history (per-artifact)
+│           ├── 20250108T121500Z-abc12345/   # Version snapshot
+│           │   ├── artifact                  # Snapshot of the file
+│           │   ├── sidecar.json              # Metadata at save time
+│           │   ├── sidecar.qs2               # (optional) Binary metadata
+│           │   └── parents.json              # Lineage information
+│           └── 20250108T143000Z-def67890/   # Another version
+│               └── ...
+│
+└── data.qs2/                    # Bare filename (no subdirectory path)
+    ├── data.qs2                 # The actual artifact file
+    ├── stmeta/                  # Sidecar metadata
+    └── versions/                # Version history for this artifact</code></pre>
+<p>Let’s explore each component:</p>
+</div>
+<div id="state-directory-.stamp" class="section level3">
+<h3>2.2 State Directory: <code>.stamp/</code></h3>
+<p>The <code>.stamp/</code> directory contains <strong>only
+state</strong> - no artifact data:</p>
+<ul>
+<li><strong><code>catalog.qs2</code></strong> - Central registry of all
+artifacts and versions</li>
+<li><strong><code>catalog.lock</code></strong> - Concurrency control for
+catalog updates</li>
+<li><strong><code>temp/</code></strong> - Temporary files during atomic
+writes</li>
+<li><strong><code>logs/</code></strong> - Reserved for future use</li>
+</ul>
+<p><strong>Key change (v0.0.9):</strong> Version snapshots are
+<strong>no longer</strong> under <code>.stamp/versions/</code>. They now
+live alongside each artifact in per-artifact <code>versions/</code>
+directories.</p>
+</div>
+<div id="the-catalog-catalog.qs2" class="section level3">
+<h3>2.3 The Catalog: <code>catalog.qs2</code></h3>
+<p>The catalog is a <strong>central registry</strong> tracking all
+artifacts and their versions. It’s a QS2-serialized list containing two
+<code>data.table</code> objects:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>catalog <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">artifacts =</span> <span class="fu">data.table</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>    artifact_id,          <span class="co"># Stable hash of normalized path</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    path,                 <span class="co"># Current canonical path</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    format,               <span class="co"># File format (rds, qs2, csv, etc.)</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    latest_version_id,    <span class="co"># Most recent version identifier</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>    n_versions            <span class="co"># Total number of saved versions</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  ),</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="at">versions =</span> <span class="fu">data.table</span>(</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>    version_id,           <span class="co"># Unique version identifier</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    artifact_id,          <span class="co"># Links to artifacts table</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>    content_hash,         <span class="co"># Hash of file contents</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    code_hash,            <span class="co"># Hash of generating code (if tracked)</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>    size_bytes,           <span class="co"># File size in bytes</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>    created_at,           <span class="co"># ISO8601 UTC timestamp</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>    sidecar_format        <span class="co"># &quot;json&quot;, &quot;qs2&quot;, &quot;both&quot;, or &quot;none&quot;</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>  )</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>)</span></code></pre></div>
+<p><strong>Key functions that read the catalog:</strong></p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># List all versions of an artifact</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>versions <span class="ot">&lt;-</span> <span class="fu">st_versions</span>(test_path)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">str</span>(versions)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; Classes &#39;data.table&#39; and &#39;data.frame&#39;:   1 obs. of  7 variables:</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;  $ version_id    : chr &quot;4d2c92a5abe4c9e9&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt;  $ artifact_id   : chr &quot;a25d37265964e222&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;  $ content_hash  : chr &quot;297c00f725c2345d&quot;</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;  $ code_hash     : chr NA</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;  $ size_bytes    : num 262</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;  $ created_at    : chr &quot;2026-11-12T16:27:24.139111Z&quot;</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;  $ sidecar_format: chr &quot;json&quot;</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt;  - attr(*, &quot;.internal.selfref&quot;)=&lt;pointer: 0x1018f5b80&gt;</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co"># Get latest version ID</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>latest_id <span class="ot">&lt;-</span> <span class="fu">st_latest</span>(test_path)</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>latest_id</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; [1] &quot;4d2c92a5abe4c9e9&quot;</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co"># Get comprehensive info (catalog + sidecar + snapshot location)</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>info <span class="ot">&lt;-</span> <span class="fu">st_info</span>(test_path)</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="fu">str</span>(info, <span class="at">max.level =</span> <span class="dv">1</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; List of 4</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt;  $ sidecar     :List of 10</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt;  $ catalog     :List of 2</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt;  $ snapshot_dir: &#39;fs_path&#39; chr &quot;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2/versions/4d2c92a5abe4c9e9&quot;</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co">#&gt;  $ parents     : list()</span></span></code></pre></div>
+</div>
+<div id="version-snapshots-per-artifact-versions" class="section level3">
+<h3>2.4 Version Snapshots: Per-Artifact <code>versions/</code></h3>
+<p>Each time you save an artifact (and versioning is enabled), a new
+<strong>immutable snapshot</strong> is created in a
+<code>versions/</code> directory <strong>next to the artifact
+itself</strong>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Save the same artifact multiple times with changes</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;timestamp&quot;</span>)  <span class="co"># ensure snapshots are created</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; ✔ stamp options updated</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;   versioning = &quot;timestamp&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>v1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="fu">st_save</span>(v1, test_path, <span class="at">code_label =</span> <span class="st">&quot;initial&quot;</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2&#39;</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;   @ version 5efd1b6b3f1fdf63</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="fu">Sys.sleep</span>(<span class="fl">1.1</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>v2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="fu">st_save</span>(v2, test_path, <span class="at">code_label =</span> <span class="st">&quot;added rows&quot;</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2&#39;</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt;   @ version 0980fff20377ee29</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="fu">Sys.sleep</span>(<span class="fl">1.1</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>v3 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">y =</span> <span class="dv">10</span><span class="sc">:</span><span class="dv">14</span>)</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="fu">st_save</span>(v3, test_path, <span class="at">code_label =</span> <span class="st">&quot;added column&quot;</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2&#39;</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt;   @ version 4df70afcdf05f462</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co"># Version history is stored NEXT TO the artifact, not in .stamp/</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co"># Extract the artifact directory from sidecar info  </span></span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a>info <span class="ot">&lt;-</span> <span class="fu">st_info</span>(test_path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a>artifact_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path_dir</span>(info<span class="sc">$</span>sidecar<span class="sc">$</span>path)</span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a>versions_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(artifact_dir, <span class="st">&quot;versions&quot;</span>)</span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a></span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">dir_exists</span>(versions_dir)) {</span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Version snapshots location:&quot;</span>, versions_dir, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">dir_tree</span>(versions_dir, <span class="at">recurse =</span> <span class="dv">1</span>)</span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;No versions directory found (versioning may be off).</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a>}</span>
+<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a><span class="co">#&gt; No versions directory found (versioning may be off).</span></span>
+<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a></span>
+<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a><span class="co"># reset to default behavior for the rest of the vignette</span></span>
+<span id="cb6-40"><a href="#cb6-40" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;content&quot;</span>)</span>
+<span id="cb6-41"><a href="#cb6-41" tabindex="-1"></a><span class="co">#&gt; ✔ stamp options updated</span></span>
+<span id="cb6-42"><a href="#cb6-42" tabindex="-1"></a><span class="co">#&gt;   versioning = &quot;content&quot;</span></span></code></pre></div>
+<p><strong>What’s inside a version snapshot directory?</strong></p>
+<p>Each version snapshot (e.g.,
+<code>&lt;artifact-dir&gt;/versions/20250108T121500Z-abc12345/</code>)
+contains:</p>
+<ol style="list-style-type: decimal">
+<li><strong><code>artifact</code></strong> - A complete copy of the file
+at that point in time</li>
+<li><strong><code>sidecar.json</code> /
+<code>sidecar.qs2</code></strong> - Metadata including:
+<ul>
+<li>Content hash</li>
+<li>Code hash (if tracked)</li>
+<li>File size</li>
+<li>Timestamp</li>
+<li>Custom metadata tags</li>
+<li>Parent references (quick view)</li>
+</ul></li>
+<li><strong><code>parents.json</code></strong> - Immutable provenance
+chain showing which artifacts this version depends on (only present if
+parents were specified)</li>
+</ol>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Get the latest version directory path</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>latest_info <span class="ot">&lt;-</span> <span class="fu">st_info</span>(test_path)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>latest_vdir <span class="ot">&lt;-</span> latest_info<span class="sc">$</span>snapshot_dir</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(latest_vdir) <span class="sc">&amp;&amp;</span> fs<span class="sc">::</span><span class="fu">dir_exists</span>(latest_vdir)) {</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Latest snapshot directory:&quot;</span>, latest_vdir, <span class="st">&quot;</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  </span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="co"># List contents - note: parents.json only exists if parents were specified</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">dir_ls</span>(latest_vdir)</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  </span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>  <span class="co"># Read the sidecar from the snapshot</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>  sidecar_path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(latest_vdir, <span class="st">&quot;sidecar.json&quot;</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>  <span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">file_exists</span>(sidecar_path)) {</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>    sidecar <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">read_json</span>(sidecar_path)</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>    <span class="fu">str</span>(sidecar[<span class="fu">c</span>(<span class="st">&quot;path&quot;</span>, <span class="st">&quot;format&quot;</span>, <span class="st">&quot;created_at&quot;</span>, <span class="st">&quot;size_bytes&quot;</span>, <span class="st">&quot;code_label&quot;</span>)])</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>  }</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;No snapshot directory recorded for test_path; ensure versioning created snapshots.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>}</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; Latest snapshot directory: /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2/versions/4df70afcdf05f462 </span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt; List of 5</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt;  $ path      : chr &quot;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2&quot;</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co">#&gt;  $ format    : chr &quot;qs2&quot;</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co">#&gt;  $ created_at: chr &quot;2026-11-12T16:27:26.642956Z&quot;</span></span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co">#&gt;  $ size_bytes: int 265</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="co">#&gt;  $ code_label: chr &quot;added column&quot;</span></span></code></pre></div>
+<p><strong>Example of specifying parents during save:</strong></p>
+<p>Notice that the <code>parents.json</code> file is not present in the
+example above. This is because it is only created when parents are
+specified.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Ensure snapshots are recorded for this demo</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;timestamp&quot;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; ✔ stamp options updated</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;   versioning = &quot;timestamp&quot;</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co"># First, create an upstream artifact</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>upstream_path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;data&quot;</span>, <span class="st">&quot;upstream.qs2&quot;</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>upstream_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="at">value =</span> <span class="fu">rnorm</span>(<span class="dv">10</span>))</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="fu">st_save</span>(upstream_data, upstream_path, <span class="at">code_label =</span> <span class="st">&quot;upstream data&quot;</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/upstream.qs2&#39;</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;   @ version f511f284ea4404ba</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>upstream_version <span class="ot">&lt;-</span> <span class="fu">st_latest</span>(upstream_path)</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co"># Now create a derived artifact with parent reference</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>derived_path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;data&quot;</span>, <span class="st">&quot;derived.qs2&quot;</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>derived_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="at">transformed =</span> upstream_data<span class="sc">$</span>value <span class="sc">*</span> <span class="dv">2</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="fu">st_save</span>(</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>  derived_data, </span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>  derived_path,</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>  <span class="at">parents =</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="at">path =</span> upstream_path, <span class="at">version_id =</span> upstream_version)),</span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>  <span class="at">code_label =</span> <span class="st">&quot;derived from upstream&quot;</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a>)</span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/derived.qs2&#39;</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co">#&gt;   @ version 00836b3708162b91</span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a><span class="co"># Now check the derived artifact&#39;s snapshot - parents.json will be present</span></span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a>derived_info <span class="ot">&lt;-</span> <span class="fu">st_info</span>(derived_path)</span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a>derived_vdir <span class="ot">&lt;-</span> derived_info<span class="sc">$</span>snapshot_dir</span>
+<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(derived_vdir) <span class="sc">&amp;&amp;</span> fs<span class="sc">::</span><span class="fu">dir_exists</span>(derived_vdir)) {</span>
+<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">dir_ls</span>(derived_vdir)</span>
+<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a>  </span>
+<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a>  <span class="co"># Read parents.json</span></span>
+<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a>  parents_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(derived_vdir, <span class="st">&quot;parents.json&quot;</span>)</span>
+<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a>  <span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">file_exists</span>(parents_file)) {</span>
+<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a>    parents <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">read_json</span>(parents_file)</span>
+<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a>    <span class="fu">str</span>(parents)</span>
+<span id="cb8-39"><a href="#cb8-39" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb8-40"><a href="#cb8-40" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;parents.json not found; ensure parents were recorded.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-41"><a href="#cb8-41" tabindex="-1"></a>  }</span>
+<span id="cb8-42"><a href="#cb8-42" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb8-43"><a href="#cb8-43" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;No snapshot directory recorded for derived_path; ensure versioning created snapshots.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-44"><a href="#cb8-44" tabindex="-1"></a>}</span>
+<span id="cb8-45"><a href="#cb8-45" tabindex="-1"></a><span class="co">#&gt; List of 1</span></span>
+<span id="cb8-46"><a href="#cb8-46" tabindex="-1"></a><span class="co">#&gt;  $ :List of 2</span></span>
+<span id="cb8-47"><a href="#cb8-47" tabindex="-1"></a><span class="co">#&gt;   ..$ path      : chr &quot;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/upstream.qs2&quot;</span></span>
+<span id="cb8-48"><a href="#cb8-48" tabindex="-1"></a><span class="co">#&gt;   ..$ version_id: chr &quot;f511f284ea4404ba&quot;</span></span>
+<span id="cb8-49"><a href="#cb8-49" tabindex="-1"></a></span>
+<span id="cb8-50"><a href="#cb8-50" tabindex="-1"></a><span class="co"># Reset to default versioning for the remainder</span></span>
+<span id="cb8-51"><a href="#cb8-51" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;content&quot;</span>)</span>
+<span id="cb8-52"><a href="#cb8-52" tabindex="-1"></a><span class="co">#&gt; ✔ stamp options updated</span></span>
+<span id="cb8-53"><a href="#cb8-53" tabindex="-1"></a><span class="co">#&gt;   versioning = &quot;content&quot;</span></span></code></pre></div>
+</div>
+<div id="artifact-storage-direct-path-model" class="section level3">
+<h3>2.5 Artifact Storage: Direct-Path Model</h3>
+<p><strong>Key concept (v0.0.9):</strong> Artifacts are stored
+<strong>directly</strong> at the path you specify, wrapped in a parent
+directory:</p>
+<pre><code>st_save(data, &quot;results/model.rds&quot;)  →  &lt;root&gt;/results/model.rds/model.rds
+st_save(data, &quot;data.qs2&quot;)           →  &lt;root&gt;/data.qs2/data.qs2</code></pre>
+<p>This creates a predictable structure:</p>
+<pre><code>&lt;root&gt;/
+├── results/
+│   └── model.rds/              # Artifact directory
+│       ├── model.rds           # The actual file
+│       ├── stmeta/             # Sidecar metadata
+│       └── versions/           # Version history for THIS artifact
+│           ├── 20250108T121500Z-abc12345/
+│           └── 20250108T143000Z-def67890/
+│
+└── data.qs2/                   # Bare filename
+    ├── data.qs2                # The actual file
+    ├── stmeta/                 # Sidecar metadata
+    └── versions/               # Version history for THIS artifact
+        └── 20250108T120000Z-xyz98765/</code></pre>
+<div id="why-this-structure" class="section level4">
+<h4>Why This Structure?</h4>
+<ol style="list-style-type: decimal">
+<li><strong>Transparency</strong>: Artifacts live where you expect them
+- at the path you specified</li>
+<li><strong>Co-location</strong>: Version history, metadata, and the
+artifact itself are grouped together</li>
+<li><strong>Simplicity</strong>: No need to search
+<code>.stamp/versions/</code> - everything is in one place</li>
+<li><strong>Distributed</strong>: Each artifact manages its own version
+history independently</li>
+</ol>
+</div>
+<div id="real-world-example" class="section level4">
+<h4>Real-World Example</h4>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Save to a subdirectory path</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>project_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;outputs&quot;</span>, <span class="st">&quot;results.qs2&quot;</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">st_save</span>(<span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>), project_file)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co"># Creates:</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#   &lt;demo_dir&gt;/outputs/results.qs2/results.qs2  (the file)</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#   &lt;demo_dir&gt;/outputs/results.qs2/stmeta/      (metadata)</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#   &lt;demo_dir&gt;/outputs/results.qs2/versions/    (history)</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co"># Save a bare filename</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>bare_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;summary.qs2&quot;</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="fu">st_save</span>(<span class="fu">data.frame</span>(<span class="at">y =</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">10</span>), bare_file)</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co"># Creates:</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co">#   &lt;demo_dir&gt;/summary.qs2/summary.qs2  (the file)</span></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co">#   &lt;demo_dir&gt;/summary.qs2/stmeta/      (metadata)</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co">#   &lt;demo_dir&gt;/summary.qs2/versions/    (history)</span></span></code></pre></div>
+</div>
+<div id="loading-artifacts" class="section level4">
+<h4>Loading Artifacts</h4>
+<p>When you load, just use the original path you saved with:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Load using the same path you saved with</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;outputs/results.qs2&quot;</span>)  <span class="co"># stamp finds outputs/results.qs2/results.qs2</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;summary.qs2&quot;</span>)          <span class="co"># stamp finds summary.qs2/summary.qs2</span></span></code></pre></div>
+<p>Stamp automatically resolves the path to find the actual file in its
+directory wrapper.</p>
+<hr />
+</div>
+</div>
+</div>
+<div id="how-versioning-works" class="section level2">
+<h2>3. How Versioning Works</h2>
+<div id="the-version-creation-process" class="section level3">
+<h3>3.1 The Version Creation Process</h3>
+<p>When you call <code>st_save()</code>, here’s what happens
+internally:</p>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│                       st_save(data, path)                       │
+└─────────────────────────┬───────────────────────────────────────┘
+                          │
+                          ▼
+         ┌────────────────────────────────────────┐
+         │  1. Decide if save is needed           │
+         │     (st_should_save)                   │
+         ├────────────────────────────────────────┤
+         │  • Check if file exists                │
+         │  • Compare content hash                │
+         │  • Compare code hash                   │
+         │  • Check versioning policy             │
+         └────────────────┬───────────────────────┘
+                          │
+                          ▼
+         ┌────────────────────────────────────────┐
+         │  2. Write artifact atomically          │
+         ├────────────────────────────────────────┤
+         │  • Write to temp file                  │
+         │  • Move to destination (atomic)        │
+         └────────────────┬───────────────────────┘
+                          │
+                          ▼
+         ┌────────────────────────────────────────┐
+         │  3. Write sidecar metadata             │
+         ├────────────────────────────────────────┤
+         │  • Compute hashes                      │
+         │  • Record timestamp                    │
+         │  • Store in stmeta/ directory          │
+         └────────────────┬───────────────────────┘
+                          │
+                          ▼
+         ┌────────────────────────────────────────┐
+         │  4. Update catalog                     │
+         ├────────────────────────────────────────┤
+         │  • Add version row to catalog          │
+         │  • Update artifact&#39;s latest_version_id │
+         │  • Increment n_versions counter        │
+         └────────────────┬───────────────────────┘
+                          │
+                          ▼
+         ┌────────────────────────────────────────┐
+         │  5. Create version snapshot            │
+         ├────────────────────────────────────────┤
+         │  • Copy artifact to versions/          │
+         │  • Copy sidecars                       │
+         │  • Write parents.json                  │
+         └────────────────┬───────────────────────┘
+                          │
+                          ▼
+         ┌────────────────────────────────────────┐
+         │  6. Apply retention policy             │
+         │     (if configured)                    │
+         ├────────────────────────────────────────┤
+         │  • Prune old versions based on policy  │
+         └────────────────────────────────────────┘</code></pre>
+<p>Each step is designed to be <strong>atomic and crash-safe</strong>,
+ensuring that partial writes never corrupt your version history.</p>
+</div>
+<div id="version-identifiers" class="section level3">
+<h3>3.2 Version Identifiers</h3>
+<p>Version IDs are deterministic hashes combining:</p>
+<ul>
+<li>Timestamp (microsecond precision)</li>
+<li>Content hash</li>
+<li>Code hash (if available)</li>
+<li>Artifact ID</li>
+</ul>
+<p>Example: <code>20250108T121507123456Z-abc12345</code></p>
+<p>This ensures:</p>
+<ul>
+<li><strong>Chronological ordering</strong> - Timestamps sort
+naturally</li>
+<li><strong>Uniqueness</strong> - Hash suffix prevents collisions</li>
+<li><strong>Traceability</strong> - Hash links to specific content
+state</li>
+</ul>
+</div>
+<div id="versioning-modes" class="section level3">
+<h3>3.3 Versioning Modes</h3>
+<p>Control versioning behavior with <code>st_opts()</code>:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># Show current versioning mode</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="st">&quot;versioning&quot;</span>, <span class="at">.get =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;content&quot;</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co"># Available modes:</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co"># - &quot;content&quot; (default): Save version only when content or code changes</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co"># - &quot;timestamp&quot;: Save version on every st_save() call</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co"># - &quot;off&quot;: Disable versioning (only update current file + sidecar)</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co"># Example: Force version on every save</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;timestamp&quot;</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; ✔ stamp options updated</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt;   versioning = &quot;timestamp&quot;</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>v_same <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="fu">st_save</span>(v_same, test_path, <span class="at">code_label =</span> <span class="st">&quot;first&quot;</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2&#39;</span></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="co">#&gt;   @ version 7671211f85d3179d</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="fu">Sys.sleep</span>(<span class="fl">0.2</span>)</span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="fu">st_save</span>(v_same, test_path, <span class="at">code_label =</span> <span class="st">&quot;second identical&quot;</span>)  <span class="co"># Still creates version!</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a><span class="co">#&gt; ✔ Saved [qs2] →</span></span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a><span class="co">#&gt;   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2&#39;</span></span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a><span class="co">#&gt;   @ version 626abdb8a9588104</span></span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a></span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a><span class="co"># Check: two versions with identical content</span></span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a>recent_versions <span class="ot">&lt;-</span> <span class="fu">st_versions</span>(test_path)</span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a><span class="fu">tail</span>(recent_versions[, .(version_id, created_at, content_hash)], <span class="dv">2</span>)</span>
+<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a><span class="co">#&gt;          version_id                  created_at     content_hash</span></span>
+<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a><span class="co">#&gt;              &lt;char&gt;                      &lt;char&gt;           &lt;char&gt;</span></span>
+<span id="cb14-30"><a href="#cb14-30" tabindex="-1"></a><span class="co">#&gt; 1: 5efd1b6b3f1fdf63 2026-11-12T16:27:24.385885Z 79dca72e45cbb9a2</span></span>
+<span id="cb14-31"><a href="#cb14-31" tabindex="-1"></a><span class="co">#&gt; 2: 4d2c92a5abe4c9e9 2026-11-12T16:27:24.139111Z 297c00f725c2345d</span></span>
+<span id="cb14-32"><a href="#cb14-32" tabindex="-1"></a></span>
+<span id="cb14-33"><a href="#cb14-33" tabindex="-1"></a><span class="co"># Reset to default</span></span>
+<span id="cb14-34"><a href="#cb14-34" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;content&quot;</span>)</span>
+<span id="cb14-35"><a href="#cb14-35" tabindex="-1"></a><span class="co">#&gt; ✔ stamp options updated</span></span>
+<span id="cb14-36"><a href="#cb14-36" tabindex="-1"></a><span class="co">#&gt;   versioning = &quot;content&quot;</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="developer-details" class="section level2">
+<h2>4. Developer Details</h2>
+<div id="key-internal-functions" class="section level3">
+<h3>4.1 Key Internal Functions</h3>
+<p>These functions power the <code>.stamp/</code> infrastructure (from
+<code>R/version_store.R</code>):</p>
+<p><strong>Path and ID Management:</strong></p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">.st_norm_path</span>(path)           <span class="co"># Normalize path to absolute canonical form</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">.st_artifact_id</span>(path)         <span class="co"># Compute stable hash identifier from path</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">.st_root_dir</span>()                <span class="co"># Get project root from st_init()</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="fu">.st_state_dir_abs</span>()           <span class="co"># Get absolute .stamp/ path</span></span></code></pre></div>
+<p><strong>Catalog Operations:</strong></p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">.st_catalog_path</span>()            <span class="co"># Path to catalog.qs2</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="fu">.st_catalog_read</span>()            <span class="co"># Read catalog (or create empty if missing)</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="fu">.st_catalog_write</span>(cat)        <span class="co"># Atomic catalog write with locking</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="fu">.st_catalog_record_version</span>()  <span class="co"># Add new version row to catalog</span></span></code></pre></div>
+<p><strong>Version Management:</strong></p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">.st_version_dir</span>(rel_path, vid, alias)    <span class="co"># Compute specific version snapshot path</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="fu">.st_version_commit_files</span>()    <span class="co"># Copy artifact + sidecars to snapshot</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="fu">.st_version_read_parents</span>()    <span class="co"># Read parents.json from snapshot</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="fu">.st_version_write_parents</span>()   <span class="co"># Write parents.json to snapshot</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co"># Note: .st_versions_root() is deprecated (centralized storage removed in v0.0.9)</span></span></code></pre></div>
+</div>
+<div id="concurrency-and-safety" class="section level3">
+<h3>4.2 Concurrency and Safety</h3>
+<div id="file-based-locking-explained" class="section level4">
+<h4>File-Based Locking Explained</h4>
+<p><strong>The Problem:</strong> Imagine two R sessions running
+simultaneously, both trying to save artifacts:</p>
+<pre><code>Session A: Reads catalog → Modifies → Writes back
+Session B: Reads catalog → Modifies → Writes back</code></pre>
+<p>Without coordination, Session B might overwrite Session A’s changes,
+<strong>losing version records</strong>.</p>
+<p><strong>The Solution:</strong> <code>stamp</code> uses
+<strong>file-based locking</strong> to ensure only one process modifies
+the catalog at a time:</p>
+<pre><code>Session A: Acquires lock → Reads → Modifies → Writes → Releases lock
+Session B: Waits for lock → Acquires lock → Reads → Modifies → Writes → Releases lock</code></pre>
+<p>This is implemented via a lock file
+(<code>.stamp/catalog.lock</code>):</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># Internal locking mechanism (simplified)</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">.st_with_lock</span>(path, {</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  cat <span class="ot">&lt;-</span> <span class="fu">.st_catalog_read</span>()     <span class="co"># Read catalog safely</span></span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="co"># ... modify catalog ...       # Make changes</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="fu">.st_catalog_write</span>(cat)         <span class="co"># Write back safely</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>})</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co"># Lock file: .stamp/catalog.lock</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co"># - Created automatically during catalog updates</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co"># - Uses filelock package if available (recommended)</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co"># - 5-second timeout prevents permanent deadlocks</span></span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="co"># - Automatically cleaned up after operation completes</span></span></code></pre></div>
+<p><strong>Real-world scenarios where locking matters:</strong></p>
+<ol style="list-style-type: decimal">
+<li><strong>Parallel processing:</strong> Running
+<code>future::plan(multisession)</code> with multiple workers saving
+artifacts</li>
+<li><strong>Shared filesystems:</strong> Multiple analysts on a server
+saving to the same project</li>
+<li><strong>Background jobs:</strong> RStudio background jobs running
+<code>st_save()</code> while you work interactively</li>
+</ol>
+<p><strong>What happens without the filelock package?</strong></p>
+<ul>
+<li><code>stamp</code> falls back to <strong>advisory locking</strong>
+(no enforcement, relies on cooperation)</li>
+<li>Risk of corruption increases in high-concurrency scenarios</li>
+<li>Install <code>filelock</code> for production use:
+<code>install.packages(&quot;filelock&quot;)</code></li>
+</ul>
+</div>
+<div id="atomic-operations" class="section level4">
+<h4>Atomic Operations</h4>
+<p>Beyond locking, <code>stamp</code> uses <strong>atomic
+operations</strong> to prevent partial writes that could corrupt your
+data.</p>
+<p><strong>What “atomic” means:</strong> An operation that either
+completes entirely or fails entirely, with no in-between state visible
+to other processes.</p>
+<p><strong>Why this matters:</strong> Consider what could go wrong
+without atomicity:</p>
+<pre><code># Bad scenario (non-atomic):
+1. Start writing new data to file
+2. ❌ CRASH (power outage, R session killed, etc.)
+3. File now contains partial/corrupt data
+4. Version history references a broken file</code></pre>
+<p><strong>How stamp ensures atomicity:</strong></p>
+<ul>
+<li><strong>File writes:</strong> Always write to temp file → move to
+final location (filesystem-level atomic operation)</li>
+<li><strong>Catalog updates:</strong> Read-modify-write under lock
+ensures serialized updates</li>
+<li><strong>Version snapshots:</strong> Immutable once created (copy
+operations, never modified)</li>
+</ul>
+<hr />
+</div>
+</div>
+</div>
+<div id="inspecting-.stamp-programmatically" class="section level2">
+<h2>5. Inspecting <code>.stamp/</code> Programmatically</h2>
+<div id="user-level-inspection" class="section level3">
+<h3>5.1 User-Level Inspection</h3>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># Ensure at least two versions exist for demonstration</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="co"># Use explicit alias = NULL to auto-detect current alias</span></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>versions <span class="ot">&lt;-</span> <span class="fu">st_versions</span>(test_path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(versions) <span class="sc">&lt;</span> <span class="dv">2</span>) {</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>  <span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;timestamp&quot;</span>)</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>  tmp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">seq_len</span>(<span class="dv">3</span><span class="dt">L</span>))</span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>  <span class="fu">st_save</span>(tmp, test_path, <span class="at">code_label =</span> <span class="st">&quot;autocreate v1 (user-inspection)&quot;</span>)</span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>  <span class="fu">Sys.sleep</span>(<span class="fl">1.1</span>)</span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>  tmp2 <span class="ot">&lt;-</span> <span class="fu">transform</span>(tmp, <span class="at">y =</span> x <span class="sc">*</span> <span class="dv">10</span><span class="dt">L</span>)</span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>  <span class="fu">st_save</span>(tmp2, test_path, <span class="at">code_label =</span> <span class="st">&quot;autocreate v2 (user-inspection)&quot;</span>)</span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a>  versions <span class="ot">&lt;-</span> <span class="fu">st_versions</span>(test_path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a>  <span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;content&quot;</span>)</span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a>}</span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a></span>
+<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a><span class="co"># List all versions of an artifact (compact view)</span></span>
+<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a>versions[, .(version_id, created_at, size_bytes)]</span>
+<span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a><span class="co">#&gt;          version_id                  created_at size_bytes</span></span>
+<span id="cb22-18"><a href="#cb22-18" tabindex="-1"></a><span class="co">#&gt;              &lt;char&gt;                      &lt;char&gt;      &lt;num&gt;</span></span>
+<span id="cb22-19"><a href="#cb22-19" tabindex="-1"></a><span class="co">#&gt; 1: 626abdb8a9588104 2026-11-12T16:27:27.324049Z        245</span></span>
+<span id="cb22-20"><a href="#cb22-20" tabindex="-1"></a><span class="co">#&gt; 2: 7671211f85d3179d 2026-11-12T16:27:27.092058Z        245</span></span>
+<span id="cb22-21"><a href="#cb22-21" tabindex="-1"></a><span class="co">#&gt; 3: 4df70afcdf05f462 2026-11-12T16:27:26.642956Z        265</span></span>
+<span id="cb22-22"><a href="#cb22-22" tabindex="-1"></a><span class="co">#&gt; 4: 0980fff20377ee29 2026-11-12T16:27:25.512651Z        246</span></span>
+<span id="cb22-23"><a href="#cb22-23" tabindex="-1"></a><span class="co">#&gt; 5: 5efd1b6b3f1fdf63 2026-11-12T16:27:24.385885Z        245</span></span>
+<span id="cb22-24"><a href="#cb22-24" tabindex="-1"></a><span class="co">#&gt; 6: 4d2c92a5abe4c9e9 2026-11-12T16:27:24.139111Z        262</span></span>
+<span id="cb22-25"><a href="#cb22-25" tabindex="-1"></a></span>
+<span id="cb22-26"><a href="#cb22-26" tabindex="-1"></a><span class="co"># Get comprehensive info</span></span>
+<span id="cb22-27"><a href="#cb22-27" tabindex="-1"></a>info <span class="ot">&lt;-</span> <span class="fu">st_info</span>(test_path)</span>
+<span id="cb22-28"><a href="#cb22-28" tabindex="-1"></a>info<span class="sc">$</span>catalog      <span class="co"># Latest version and count</span></span>
+<span id="cb22-29"><a href="#cb22-29" tabindex="-1"></a><span class="co">#&gt; $latest_version_id</span></span>
+<span id="cb22-30"><a href="#cb22-30" tabindex="-1"></a><span class="co">#&gt; [1] &quot;626abdb8a9588104&quot;</span></span>
+<span id="cb22-31"><a href="#cb22-31" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb22-32"><a href="#cb22-32" tabindex="-1"></a><span class="co">#&gt; $n_versions</span></span>
+<span id="cb22-33"><a href="#cb22-33" tabindex="-1"></a><span class="co">#&gt; [1] 6</span></span>
+<span id="cb22-34"><a href="#cb22-34" tabindex="-1"></a>info<span class="sc">$</span>snapshot_dir <span class="co"># Path to latest snapshot</span></span>
+<span id="cb22-35"><a href="#cb22-35" tabindex="-1"></a><span class="co">#&gt; /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-demo-9404195208b5/data/test.qs2/versions/626abdb8a9588104</span></span>
+<span id="cb22-36"><a href="#cb22-36" tabindex="-1"></a></span>
+<span id="cb22-37"><a href="#cb22-37" tabindex="-1"></a><span class="co"># Load a specific historical version (previous), safely</span></span>
+<span id="cb22-38"><a href="#cb22-38" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(versions) <span class="sc">&gt;</span> <span class="dv">1</span>) {</span>
+<span id="cb22-39"><a href="#cb22-39" tabindex="-1"></a>  old_version_try <span class="ot">&lt;-</span> <span class="fu">try</span>(<span class="fu">st_load</span>(test_path, <span class="at">version =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">alias =</span> <span class="cn">NULL</span>), <span class="at">silent =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb22-40"><a href="#cb22-40" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">inherits</span>(old_version_try, <span class="st">&quot;try-error&quot;</span>)) {</span>
+<span id="cb22-41"><a href="#cb22-41" tabindex="-1"></a>    <span class="fu">str</span>(old_version_try)</span>
+<span id="cb22-42"><a href="#cb22-42" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb22-43"><a href="#cb22-43" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;Previous version not available; skipping load.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb22-44"><a href="#cb22-44" tabindex="-1"></a>  }</span>
+<span id="cb22-45"><a href="#cb22-45" tabindex="-1"></a>}</span>
+<span id="cb22-46"><a href="#cb22-46" tabindex="-1"></a><span class="co">#&gt; ✔ Loaded ← data/test.qs2 @ 7671211f85d3179d [qs2]</span></span>
+<span id="cb22-47"><a href="#cb22-47" tabindex="-1"></a><span class="co">#&gt; &#39;data.frame&#39;:    3 obs. of  1 variable:</span></span>
+<span id="cb22-48"><a href="#cb22-48" tabindex="-1"></a><span class="co">#&gt;  $ x: int  1 2 3</span></span></code></pre></div>
+</div>
+<div id="direct-catalog-access-advanced" class="section level3">
+<h3>5.2 Direct Catalog Access (Advanced)</h3>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="co"># NOT recommended for users, but useful for debugging</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>catalog_path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;.stamp&quot;</span>, <span class="st">&quot;catalog.qs2&quot;</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">file_exists</span>(catalog_path)) {</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>  cat <span class="ot">&lt;-</span> qs2<span class="sc">::</span><span class="fu">qs_read</span>(catalog_path)</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>  </span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>  <span class="co"># View all artifacts</span></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a>  <span class="fu">print</span>(cat<span class="sc">$</span>artifacts)</span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a>  </span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a>  <span class="co"># View all versions</span></span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a>  <span class="fu">print</span>(cat<span class="sc">$</span>versions)</span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="exploring-snapshots" class="section level3">
+<h3>5.3 Exploring Snapshots</h3>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="co"># Get all version directories for an artifact</span></span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="co"># Version history is now stored NEXT TO the artifact, not in .stamp/</span></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>info <span class="ot">&lt;-</span> <span class="fu">st_info</span>(test_path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>artifact_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path_dir</span>(info<span class="sc">$</span>sidecar<span class="sc">$</span>path)</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>versions_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(artifact_dir, <span class="st">&quot;versions&quot;</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a><span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">dir_exists</span>(versions_dir)) {</span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Versions directory:&quot;</span>, versions_dir, <span class="st">&quot;</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a>  </span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a>  <span class="co"># List all version snapshots</span></span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a>  snapshot_dirs <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">dir_ls</span>(versions_dir, <span class="at">type =</span> <span class="st">&quot;directory&quot;</span>)</span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Found&quot;</span>, <span class="fu">length</span>(snapshot_dirs), <span class="st">&quot;version snapshots</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb24-13"><a href="#cb24-13" tabindex="-1"></a>  </span>
+<span id="cb24-14"><a href="#cb24-14" tabindex="-1"></a>  <span class="co"># Inspect contents of latest snapshot</span></span>
+<span id="cb24-15"><a href="#cb24-15" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(snapshot_dirs) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb24-16"><a href="#cb24-16" tabindex="-1"></a>    latest <span class="ot">&lt;-</span> snapshot_dirs[<span class="fu">length</span>(snapshot_dirs)]</span>
+<span id="cb24-17"><a href="#cb24-17" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;Latest snapshot:&quot;</span>, latest, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb24-18"><a href="#cb24-18" tabindex="-1"></a>    fs<span class="sc">::</span><span class="fu">dir_tree</span>(latest)</span>
+<span id="cb24-19"><a href="#cb24-19" tabindex="-1"></a>    </span>
+<span id="cb24-20"><a href="#cb24-20" tabindex="-1"></a>    <span class="co"># Read parents.json if present</span></span>
+<span id="cb24-21"><a href="#cb24-21" tabindex="-1"></a>    parents_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(latest, <span class="st">&quot;parents.json&quot;</span>)</span>
+<span id="cb24-22"><a href="#cb24-22" tabindex="-1"></a>    <span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">file_exists</span>(parents_file)) {</span>
+<span id="cb24-23"><a href="#cb24-23" tabindex="-1"></a>      parents <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">read_json</span>(parents_file)</span>
+<span id="cb24-24"><a href="#cb24-24" tabindex="-1"></a>      <span class="fu">str</span>(parents)</span>
+<span id="cb24-25"><a href="#cb24-25" tabindex="-1"></a>    }</span>
+<span id="cb24-26"><a href="#cb24-26" tabindex="-1"></a>  }</span>
+<span id="cb24-27"><a href="#cb24-27" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb24-28"><a href="#cb24-28" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;No versions directory found for this artifact</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb24-29"><a href="#cb24-29" tabindex="-1"></a>}</span>
+<span id="cb24-30"><a href="#cb24-30" tabindex="-1"></a><span class="co">#&gt; No versions directory found for this artifact</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="troubleshooting" class="section level2">
+<h2>6. Troubleshooting</h2>
+<div id="missing-or-corrupt-.stamp-directory" class="section level3">
+<h3>6.1 Missing or Corrupt <code>.stamp/</code> Directory</h3>
+<p><strong>Symptom:</strong> Functions like <code>st_versions()</code>
+return empty results or error.</p>
+<p><strong>Diagnosis:</strong></p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="co"># Check if .stamp exists</span></span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>stamp_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;.stamp&quot;</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_exists</span>(stamp_dir)</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a><span class="co"># Check if catalog exists</span></span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a>catalog_path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(stamp_dir, <span class="st">&quot;catalog.qs2&quot;</span>)</span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">file_exists</span>(catalog_path)</span></code></pre></div>
+<p><strong>Solution:</strong></p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="co"># Re-initialize (safe, won&#39;t delete existing data)</span></span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="fu">st_init</span>(demo_dir)</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="co"># If catalog is corrupt, it will be recreated empty on first st_save()</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="co"># Note: This means version history is lost - restore from backup if available</span></span></code></pre></div>
+</div>
+<div id="catalog-schema-mismatch" class="section level3">
+<h3>6.2 Catalog Schema Mismatch</h3>
+<p><strong>Symptom:</strong> Error: “Catalog schema mismatch in versions
+table.”</p>
+<p><strong>Cause:</strong> Package upgrade changed catalog structure, or
+manual corruption.</p>
+<p><strong>Solution:</strong></p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="co"># Back up existing catalog</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>backup_path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(stamp_dir, <span class="st">&quot;catalog_backup.qs2&quot;</span>)</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">file_copy</span>(catalog_path, backup_path, <span class="at">overwrite =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a><span class="co"># Option 1: Delete catalog and rebuild (LOSES VERSION HISTORY)</span></span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">file_delete</span>(catalog_path)</span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a><span class="co"># Next st_save() will create fresh catalog</span></span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a></span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a><span class="co"># Option 2: Manual migration (advanced - contact package maintainer)</span></span></code></pre></div>
+</div>
+<div id="disk-space-issues" class="section level3">
+<h3>6.3 Disk Space Issues</h3>
+<p><strong>Symptom:</strong> Version history grows very large across
+many artifacts.</p>
+<p><strong>Diagnosis:</strong></p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="co"># Check total .stamp/ state size</span></span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>stamp_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;.stamp&quot;</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>info <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">dir_info</span>(stamp_dir, <span class="at">recurse =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>data.table<span class="sc">::</span><span class="fu">data.table</span>(<span class="at">stamp_state_mb =</span> <span class="fu">sum</span>(info<span class="sc">$</span>size, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">/</span> <span class="dv">1024</span><span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a><span class="co"># Find artifacts with large version histories</span></span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a><span class="co"># Version directories are now distributed: &lt;artifact-dir&gt;/versions/</span></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a>all_files <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">dir_info</span>(demo_dir, <span class="at">recurse =</span> <span class="cn">TRUE</span>, <span class="at">all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a>version_files <span class="ot">&lt;-</span> all_files[<span class="fu">grepl</span>(<span class="st">&quot;/versions/&quot;</span>, all_files<span class="sc">$</span>path) <span class="sc">&amp;</span> all_files<span class="sc">$</span>type <span class="sc">==</span> <span class="st">&quot;file&quot;</span>, ]</span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(version_files) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a>  <span class="co"># Group by artifact and sum sizes of version files</span></span>
+<span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a>  version_files<span class="sc">$</span>artifact <span class="ot">&lt;-</span> <span class="fu">dirname</span>(<span class="fu">dirname</span>(<span class="fu">dirname</span>(version_files<span class="sc">$</span>path)))</span>
+<span id="cb28-14"><a href="#cb28-14" tabindex="-1"></a>  agg <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(size <span class="sc">~</span> artifact, version_files, sum)</span>
+<span id="cb28-15"><a href="#cb28-15" tabindex="-1"></a>  agg[<span class="fu">order</span>(<span class="sc">-</span>agg<span class="sc">$</span>size), ]</span>
+<span id="cb28-16"><a href="#cb28-16" tabindex="-1"></a>}</span></code></pre></div>
+<p><strong>Solution:</strong></p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="co"># Configure retention policy to auto-prune old versions</span></span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">retain_versions =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">10</span>, <span class="at">days =</span> <span class="dv">90</span>))</span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a><span class="co"># Manually prune versions for specific artifact</span></span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a><span class="fu">st_prune_versions</span>(test_path, <span class="at">policy =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">5</span>), <span class="at">dry_run =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a><span class="co"># Prune all artifacts (use with caution!)</span></span>
+<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a>catalog <span class="ot">&lt;-</span> <span class="fu">st_catalog_query</span>()</span>
+<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a><span class="cf">for</span> (artifact_path <span class="cf">in</span> catalog<span class="sc">$</span>path) {</span>
+<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a>  <span class="fu">st_prune_versions</span>(artifact_path, <span class="at">policy =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">5</span>), <span class="at">dry_run =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb29-11"><a href="#cb29-11" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="version-timestamp-issues" class="section level3">
+<h3>6.4 Version Timestamp Issues</h3>
+<p><strong>Symptom:</strong> Timestamps appear corrupted or versions
+won’t load.</p>
+<p><strong>Diagnosis:</strong></p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="co"># Check for invalid timestamps</span></span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>vers <span class="ot">&lt;-</span> <span class="fu">st_versions</span>(test_path)</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>bad_timestamps <span class="ot">&lt;-</span> vers[<span class="fu">is.na</span>(created_at) <span class="sc">|</span> created_at <span class="sc">==</span> <span class="st">&quot;&quot;</span>]</span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a><span class="fu">nrow</span>(bad_timestamps)</span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<p><strong>Solution:</strong> The package automatically drops corrupt
+version rows when reading. If this happens frequently, check for:</p>
+<ul>
+<li>System clock issues</li>
+<li>Concurrent access without proper locking</li>
+<li>Manual modification of catalog files</li>
+</ul>
+</div>
+<div id="lock-file-issues" class="section level3">
+<h3>6.5 Lock File Issues</h3>
+<p><strong>Symptom:</strong> <code>catalog.lock</code> file persists
+after crash.</p>
+<p><strong>Solution:</strong></p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="co"># Safe to delete if no stamp operations are running</span></span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>lock_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(stamp_dir, <span class="st">&quot;catalog.lock&quot;</span>)</span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a><span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">file_exists</span>(lock_file)) {</span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">file_delete</span>(lock_file)</span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a>}</span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="best-practices" class="section level2">
+<h2>7. Best Practices</h2>
+<div id="version-control-integration" class="section level3">
+<h3>7.1 Version Control Integration</h3>
+<p><strong>Include in <code>.gitignore</code>:</strong></p>
+<pre><code>.stamp/temp/
+.stamp/logs/
+.stamp/catalog.lock</code></pre>
+<p><strong>Consider including:</strong> -
+<code>.stamp/catalog.qs2</code> - Enables version history tracking
+across team - <code>*/versions/</code> - Version snapshots for all
+artifacts (useful for small datasets)</p>
+<p><strong>For large projects:</strong></p>
+<pre><code># .gitignore
+.stamp/catalog.qs2  # Local catalog only
+*/versions/         # Exclude all version history (too large for git)
+*/*.qs2             # Optionally exclude large binary artifacts
+*/*.rds</code></pre>
+<p><strong>Note:</strong> With the new distributed structure, version
+directories are scattered throughout your project (e.g.,
+<code>data/model.rds/versions/</code>,
+<code>results/output.qs2/versions/</code>). Use wildcard patterns to
+exclude them.</p>
+</div>
+<div id="backup-strategy" class="section level3">
+<h3>7.2 Backup Strategy</h3>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="co"># Periodic catalog backup</span></span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>backup_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;_backups&quot;</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(backup_dir)</span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a></span>
+<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a><span class="co"># Backup the catalog (small, fast)</span></span>
+<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a>catalog_src <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;.stamp&quot;</span>, <span class="st">&quot;catalog.qs2&quot;</span>)</span>
+<span id="cb34-7"><a href="#cb34-7" tabindex="-1"></a>catalog_dst <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(backup_dir, <span class="fu">sprintf</span>(<span class="st">&quot;catalog_%s.qs2&quot;</span>, <span class="fu">Sys.Date</span>()))</span>
+<span id="cb34-8"><a href="#cb34-8" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">file_copy</span>(catalog_src, catalog_dst, <span class="at">overwrite =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb34-9"><a href="#cb34-9" tabindex="-1"></a></span>
+<span id="cb34-10"><a href="#cb34-10" tabindex="-1"></a><span class="co"># For critical projects, backup specific artifacts with version history</span></span>
+<span id="cb34-11"><a href="#cb34-11" tabindex="-1"></a><span class="co"># Version directories are now distributed: &lt;artifact-dir&gt;/versions/</span></span>
+<span id="cb34-12"><a href="#cb34-12" tabindex="-1"></a>artifact_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(demo_dir, <span class="st">&quot;results&quot;</span>, <span class="st">&quot;model.rds&quot;</span>)</span>
+<span id="cb34-13"><a href="#cb34-13" tabindex="-1"></a><span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">dir_exists</span>(artifact_dir)) {</span>
+<span id="cb34-14"><a href="#cb34-14" tabindex="-1"></a>  artifact_backup <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(backup_dir, <span class="fu">sprintf</span>(<span class="st">&quot;model_artifact_%s&quot;</span>, <span class="fu">Sys.Date</span>()))</span>
+<span id="cb34-15"><a href="#cb34-15" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">dir_copy</span>(artifact_dir, artifact_backup, <span class="at">overwrite =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb34-16"><a href="#cb34-16" tabindex="-1"></a>}</span>
+<span id="cb34-17"><a href="#cb34-17" tabindex="-1"></a></span>
+<span id="cb34-18"><a href="#cb34-18" tabindex="-1"></a><span class="co"># Or backup the entire project directory (includes all artifacts + versions)</span></span>
+<span id="cb34-19"><a href="#cb34-19" tabindex="-1"></a>project_backup <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(backup_dir, <span class="fu">sprintf</span>(<span class="st">&quot;project_%s&quot;</span>, <span class="fu">Sys.Date</span>()))</span>
+<span id="cb34-20"><a href="#cb34-20" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_copy</span>(demo_dir, project_backup, <span class="at">overwrite =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="summary" class="section level2">
+<h2>8. Summary</h2>
+<p>The <code>stamp</code> package uses a <strong>simplified, distributed
+storage architecture</strong>:</p>
+<p>✅ <strong>Transparent storage</strong> - Artifacts live at
+<code>&lt;path&gt;/&lt;filename&gt;/&lt;filename&gt;</code>, matching
+your mental model<br />
+✅ <strong>Distributed versioning</strong> - Each artifact has its own
+<code>versions/</code> directory, not centralized<br />
+✅ <strong>State separation</strong> - <code>.stamp/</code> contains
+only catalog, locks, and temp files<br />
+✅ <strong>Complete version history</strong> - Every save creates an
+immutable snapshot next to the artifact<br />
+✅ <strong>Lineage tracking</strong> - Parent relationships preserved in
+<code>parents.json</code><br />
+✅ <strong>Concurrent access</strong> - File-based locking prevents
+corruption<br />
+✅ <strong>Retention policies</strong> - Auto-prune old versions
+per-artifact to manage disk space</p>
+<p><strong>Key takeaways for users:</strong></p>
+<ul>
+<li>Artifacts are stored as
+<code>&lt;root&gt;/&lt;path&gt;/&lt;filename&gt;/&lt;filename&gt;</code>
+(direct-path model)</li>
+<li>Version history lives in
+<code>&lt;artifact-dir&gt;/versions/</code>, not
+<code>.stamp/versions/</code></li>
+<li><code>.stamp/</code> contains only state (catalog, temp, logs) - no
+artifact data</li>
+<li>Use <code>st_versions()</code>, <code>st_info()</code>, and
+<code>st_load(version=...)</code> to explore history</li>
+<li>Safe to re-initialize without losing history</li>
+</ul>
+<p><strong>Key takeaways for developers:</strong></p>
+<ul>
+<li>Catalog is the source of truth (two tables: artifacts,
+versions)</li>
+<li>Version snapshots are per-artifact and immutable</li>
+<li>All writes use atomic operations + locking for safety</li>
+<li><code>.st_versions_root()</code> is deprecated (removed centralized
+version storage in v0.0.9)</li>
+<li>Internal functions prefixed with <code>.st_</code> provide
+infrastructure</li>
+</ul>
+<hr />
+</div>
+<div id="further-reading" class="section level2">
+<h2>Further Reading</h2>
+<ul>
+<li><code>vignette(&quot;setup-and-basics&quot;, package = &quot;stamp&quot;)</code> -
+General introduction</li>
+<li><code>vignette(&quot;hashing-and-versions&quot;, package = &quot;stamp&quot;)</code> -
+Deep dive into content hashing</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

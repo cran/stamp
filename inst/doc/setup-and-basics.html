@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Setup and Basics</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Setup and Basics</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># ---- setup, include=FALSE ----------------------------------------------------</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co"># Use development build when interactive *and* explicitly enabled via env var.</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>dev_mode <span class="ot">&lt;-</span> (<span class="fu">Sys.getenv</span>(<span class="st">&quot;DEV_VIGNETTES&quot;</span>, <span class="st">&quot;false&quot;</span>) <span class="sc">==</span> <span class="st">&quot;true&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="cf">if</span> (dev_mode <span class="sc">&amp;&amp;</span> <span class="fu">requireNamespace</span>(<span class="st">&quot;pkgload&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  pkgload<span class="sc">::</span><span class="fu">load_all</span>(</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="at">export_all =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>    <span class="at">helpers =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>    <span class="at">attach_testthat =</span> <span class="cn">FALSE</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  )</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>  <span class="co"># fall back to the installed package (the path CRAN, CI, and pkgdown take)</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>  <span class="fu">library</span>(stamp)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>}</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>old_opts <span class="ot">&lt;-</span> <span class="fu">st_opts_get</span>()</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>old_alias <span class="ot">&lt;-</span> <span class="fu">st_alias_get</span>()</span></code></pre></div>
+<p>Let’s initialize a lightweight project and walk through the most
+common workflows: formats, saving/loading, sidecars, versions/lineage,
+primary-key helpers, and retention. The examples use temporary
+directories so you can run them locally without touching your real
+project.</p>
+<div id="initialize-a-project" class="section level2">
+<h2>1. Initialize a project</h2>
+<p><code>st_init()</code> prepares a small internal state directory (by
+default <code>.stamp/</code>) to hold the catalog, temporary files, and
+logs. <strong>Artifacts and their version histories are stored directly
+in your project structure</strong>, not inside <code>.stamp/</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Use a private temp dir so the vignette is reproducible locally</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>tdir <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;stamp-vignette-&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(tdir)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">st_init</span>(tdir)</span></code></pre></div>
+<pre><code>## ℹ Rebasing default alias to new folder.
+##   Existing:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/.stamp
+##   Requested:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/.stamp
+## ✔ stamp initialized
+##   alias: default
+##   root:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d
+##   state:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/.stamp</code></pre>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Inspect created structure - note .stamp/ contains only state</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">path</span>(tdir, <span class="st">&quot;.stamp&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">dir_tree</span>(<span class="at">recurse =</span> <span class="cn">TRUE</span>, <span class="at">all =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre><code>## /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/.stamp
+## ├── logs
+## └── temp</code></pre>
+<p>Notes - Default state dir: <code>.stamp/</code> (you can override via
+<code>st_init(state_dir = &quot;_stamp&quot;)</code>). - <strong>Storage model
+(v0.0.9+):</strong> Artifacts are stored as
+<code>&lt;path&gt;/&lt;filename&gt;/&lt;filename&gt;</code> with version
+history in <code>&lt;path&gt;/&lt;filename&gt;/versions/</code>. The
+<code>.stamp/</code> directory contains only the catalog, locks, and
+temp files.</p>
+</div>
+<div id="options-st_opts" class="section level2">
+<h2>2. Options (<code>st_opts()</code>)</h2>
+<p>Global behavior is controlled via <code>st_opts()</code>. Typical
+options you will use:</p>
+<ul>
+<li><code>meta_format</code>: how sidecars are written. Allowed:
+<code>&quot;json&quot;</code>, <code>&quot;qs2&quot;</code>, or <code>&quot;both&quot;</code>.</li>
+<li><code>default_format</code>: which format to use when none is
+inferred from a path.</li>
+<li><code>versioning</code>: controls whether saves create version
+snapshots (<code>&quot;content&quot;</code> vs <code>&quot;timestamp&quot;</code> vs
+`“off”).</li>
+</ul>
+<p>Example:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># show defaults</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">.get =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre><code>## $force_on_code_change
+## [1] TRUE
+## 
+## $retain_versions
+## [1] Inf
+## 
+## $versioning
+## [1] &quot;content&quot;
+## 
+## $meta_format
+## [1] &quot;json&quot;
+## 
+## $usetz
+## [1] FALSE
+## 
+## $timeformat
+## [1] &quot;%Y%m%d%H%M%S&quot;
+## 
+## $code_hash
+## [1] TRUE
+## 
+## $default_format
+## [1] &quot;qs2&quot;
+## 
+## $verify_on_load
+## [1] FALSE
+## 
+## $data_folder
+## [1] &quot;.st_data&quot;
+## 
+## $store_file_hash
+## [1] FALSE
+## 
+## $verbose
+## [1] TRUE
+## 
+## $timezone
+## [1] &quot;America/New_York&quot;
+## 
+## $reference_copy_on_save
+## [1] FALSE
+## 
+## $require_pk_on_load
+## [1] FALSE
+## 
+## $warn_missing_pk_on_load
+## [1] TRUE</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># write both JSON and QS2 sidecars</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">meta_format =</span> <span class="st">&quot;both&quot;</span>)</span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   meta_format = &quot;both&quot;</code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="st">&quot;meta_format&quot;</span>, <span class="at">.get =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre><code>## [1] &quot;both&quot;</code></pre>
+<p>Use <code>versioning</code> to control when a version snapshot is
+recorded. The default <code>&quot;content&quot;</code> mode records a new version
+only when content/code changed; <code>&quot;timestamp&quot;</code> forces a
+version on every save (useful for audit trails).</p>
+</div>
+<div id="paths-and-format-registry" class="section level2">
+<h2>3. Paths and format registry</h2>
+<p>Format inference maps known extensions through an internal registry,
+so a path ending in <code>.fst</code> is written with the
+<code>fst</code> handler. Pass <code>format =</code> to
+<code>st_save()</code> or <code>st_load()</code> whenever the extension
+does not imply the format you want.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">st_formats</span>()  <span class="co"># built-in handlers: csv, fst, json, parquet, qs2, rds</span></span></code></pre></div>
+<pre><code>## [1] &quot;csv&quot;     &quot;fst&quot;     &quot;json&quot;    &quot;parquet&quot; &quot;qs2&quot;     &quot;rds&quot;</code></pre>
+<p>You can extend the registry with <code>st_register_format()</code> to
+add a new format (e.g. Parquet). The registry will also map file
+extensions if you provide them.</p>
+</div>
+<div id="save-load-atomic-with-sidecar-metadata" class="section level2">
+<h2>4. Save &amp; load (atomic, with sidecar metadata)</h2>
+<p>Use <code>st_save()</code> and <code>st_load()</code> for robust
+writes. <code>st_save()</code> performs an atomic write (temp file then
+move), writes sidecar metadata, and — depending on
+<code>versioning</code> — records a version snapshot.</p>
+<p><strong>Storage structure:</strong> When you save to a path like
+<code>&quot;outputs/example.qs2&quot;</code>, stamp creates: -
+<code>outputs/example.qs2/example.qs2</code> - the actual file -
+<code>outputs/example.qs2/stmeta/</code> - sidecar metadata directory -
+<code>outputs/example.qs2/versions/</code> - version history (when
+versioning enabled)</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">b =</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>])</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">st_save</span>(x, <span class="st">&quot;stamp-output/example.qs2&quot;</span>, <span class="at">metadata =</span> <span class="fu">list</span>(<span class="at">description =</span> <span class="st">&quot;toy&quot;</span>), <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/stamp-output/example.qs2&#39;
+##   @ version 9dd0b3c2eb04d3f7</code></pre>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>res<span class="sc">$</span>path</span></code></pre></div>
+<pre><code>## [1] &quot;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/stamp-output/example.qs2&quot;</code></pre>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># Inspect the created structure</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>artifact_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path_dir</span>(res<span class="sc">$</span>path)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_tree</span>(artifact_dir, <span class="at">recurse =</span> <span class="dv">1</span>)</span></code></pre></div>
+<pre><code>## /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/stamp-output
+## └── example.qs2
+##     ├── example.qs2
+##     ├── example.qs2.lock
+##     ├── stmeta
+##     └── versions</code></pre>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># load back (format auto-detected)</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;stamp-output/example.qs2&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## Warning: No primary key recorded for
+## &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/stamp-output/example.qs2&#39;.
+## ℹ You can add one with `st_add_pk()`.</code></pre>
+<pre><code>## ✔ Loaded [qs2] ←
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/stamp-output/example.qs2&#39;</code></pre>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">identical</span>(x, y)</span></code></pre></div>
+<pre><code>## [1] TRUE</code></pre>
+<p><code>st_save()</code> accepts additional arguments useful for
+provenance:</p>
+<ul>
+<li><code>code</code>: a function/expression whose hash is recorded by
+<code>st_save()</code>.</li>
+<li><code>parents</code>: optional list of parent descriptors
+(list(list(path=…, version_id=…), …)) to record provenance.</li>
+<li><code>code_label</code>: a short human label for the producing
+code.</li>
+</ul>
+<div id="loading-specific-versions" class="section level3">
+<h3>4.1 Loading specific versions</h3>
+<p>The <code>version</code> argument in <code>st_load()</code> allows
+you to load historical versions of artifacts. This is useful for
+comparing changes over time or recovering from mistakes.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="co"># Ensure versioning is enabled for this example</span></span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;timestamp&quot;</span>)  <span class="co"># Force version on every save</span></span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   versioning = &quot;timestamp&quot;</code></pre>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="co"># Create multiple versions by modifying and saving</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>v_path <span class="ot">&lt;-</span> <span class="st">&quot;versioned.qs2&quot;</span></span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a><span class="co"># Version 1</span></span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>v1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">y =</span> <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;c&quot;</span>))</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a><span class="fu">st_save</span>(v1, v_path, <span class="at">code_label =</span> <span class="st">&quot;initial&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/versioned.qs2&#39;
+##   @ version 10724799c972df69</code></pre>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">Sys.sleep</span>(<span class="fl">1.1</span>)  <span class="co"># ensure distinct timestamps on all platforms</span></span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="co"># Version 2</span></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a>v2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">y =</span> <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;c&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;e&quot;</span>))</span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a><span class="fu">st_save</span>(v2, v_path, <span class="at">code_label =</span> <span class="st">&quot;added rows&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/versioned.qs2&#39;
+##   @ version 30de3321bc35aa3f</code></pre>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="fu">Sys.sleep</span>(<span class="fl">1.1</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a><span class="co"># Version 3</span></span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a>v3 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">y =</span> <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;c&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;e&quot;</span>), <span class="at">z =</span> <span class="dv">10</span><span class="sc">:</span><span class="dv">14</span>)</span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a><span class="fu">st_save</span>(v3, v_path, <span class="at">code_label =</span> <span class="st">&quot;added column z&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/versioned.qs2&#39;
+##   @ version 8138ebcaaee3fd8f</code></pre>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="co"># Check available versions (explicit alias auto-detect)</span></span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>versions <span class="ot">&lt;-</span> <span class="fu">st_versions</span>(v_path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(versions) <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Warning: No versions were created. Skipping version loading examples.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a>  <span class="fu">print</span>(versions[, .(version_id, created_at, size_bytes)])</span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a>  </span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a>  <span class="co"># Load latest (default)</span></span>
+<span id="cb33-9"><a href="#cb33-9" tabindex="-1"></a>  current <span class="ot">&lt;-</span> <span class="fu">st_load</span>(v_path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb33-10"><a href="#cb33-10" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Current: %d rows, %d columns</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">nrow</span>(current), <span class="fu">ncol</span>(current)))</span>
+<span id="cb33-11"><a href="#cb33-11" tabindex="-1"></a>  </span>
+<span id="cb33-12"><a href="#cb33-12" tabindex="-1"></a>  <span class="co"># Load previous version (version = -1) when available; skip if snapshot missing</span></span>
+<span id="cb33-13"><a href="#cb33-13" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(versions) <span class="sc">&gt;=</span> <span class="dv">2</span>) {</span>
+<span id="cb33-14"><a href="#cb33-14" tabindex="-1"></a>    prev_ok <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb33-15"><a href="#cb33-15" tabindex="-1"></a>    previous <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
+<span id="cb33-16"><a href="#cb33-16" tabindex="-1"></a>      <span class="fu">st_load</span>(v_path, <span class="at">version =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">alias =</span> <span class="cn">NULL</span>),</span>
+<span id="cb33-17"><a href="#cb33-17" tabindex="-1"></a>      <span class="at">error =</span> <span class="cf">function</span>(e) { prev_ok <span class="ot">&lt;&lt;-</span> <span class="cn">FALSE</span>; <span class="cn">NULL</span> }</span>
+<span id="cb33-18"><a href="#cb33-18" tabindex="-1"></a>    )</span>
+<span id="cb33-19"><a href="#cb33-19" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">isTRUE</span>(prev_ok)) {</span>
+<span id="cb33-20"><a href="#cb33-20" tabindex="-1"></a>      <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Previous (v-1): %d rows, %d columns</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">nrow</span>(previous), <span class="fu">ncol</span>(previous)))</span>
+<span id="cb33-21"><a href="#cb33-21" tabindex="-1"></a>    } <span class="cf">else</span> {</span>
+<span id="cb33-22"><a href="#cb33-22" tabindex="-1"></a>      <span class="fu">cat</span>(<span class="st">&quot;Previous (v-1): snapshot not available; skipping.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb33-23"><a href="#cb33-23" tabindex="-1"></a>    }</span>
+<span id="cb33-24"><a href="#cb33-24" tabindex="-1"></a>  }</span>
+<span id="cb33-25"><a href="#cb33-25" tabindex="-1"></a>}</span></code></pre></div>
+<pre><code>##          version_id                  created_at size_bytes
+##              &lt;char&gt;                      &lt;char&gt;      &lt;num&gt;
+## 1: 8138ebcaaee3fd8f 2026-11-12T16:27:22.825999Z        287
+## 2: 30de3321bc35aa3f 2026-11-12T16:27:21.694813Z        262
+## 3: 10724799c972df69 2026-11-12T16:27:20.564968Z        261</code></pre>
+<pre><code>## Warning: No primary key recorded for
+## &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/versioned.qs2&#39;.
+## ℹ You can add one with `st_add_pk()`.</code></pre>
+<pre><code>## ✔ Loaded [qs2] ←
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/versioned.qs2&#39;</code></pre>
+<pre><code>## Current: 5 rows, 3 columns</code></pre>
+<pre><code>## ✔ Loaded ← versioned.qs2 @ 30de3321bc35aa3f [qs2]</code></pre>
+<pre><code>## Previous (v-1): 5 rows, 2 columns</code></pre>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a>  <span class="co"># Load two versions back (version = -2) when available, else oldest by ID</span></span>
+<span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a>  older_ok <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb40-3"><a href="#cb40-3" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(versions) <span class="sc">&gt;=</span> <span class="dv">3</span>) {</span>
+<span id="cb40-4"><a href="#cb40-4" tabindex="-1"></a>    older <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
+<span id="cb40-5"><a href="#cb40-5" tabindex="-1"></a>      <span class="fu">st_load</span>(v_path, <span class="at">version =</span> <span class="sc">-</span><span class="dv">2</span>, <span class="at">alias =</span> <span class="cn">NULL</span>),</span>
+<span id="cb40-6"><a href="#cb40-6" tabindex="-1"></a>      <span class="at">error =</span> <span class="cf">function</span>(e) { older_ok <span class="ot">&lt;&lt;-</span> <span class="cn">FALSE</span>; <span class="cn">NULL</span> }</span>
+<span id="cb40-7"><a href="#cb40-7" tabindex="-1"></a>    )</span>
+<span id="cb40-8"><a href="#cb40-8" tabindex="-1"></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">nrow</span>(versions) <span class="sc">&gt;=</span> <span class="dv">1</span>) {</span>
+<span id="cb40-9"><a href="#cb40-9" tabindex="-1"></a>    oldest_id <span class="ot">&lt;-</span> versions<span class="sc">$</span>version_id[<span class="fu">nrow</span>(versions)]</span>
+<span id="cb40-10"><a href="#cb40-10" tabindex="-1"></a>    older <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
+<span id="cb40-11"><a href="#cb40-11" tabindex="-1"></a>      <span class="fu">st_load</span>(v_path, <span class="at">version =</span> oldest_id, <span class="at">alias =</span> <span class="cn">NULL</span>),</span>
+<span id="cb40-12"><a href="#cb40-12" tabindex="-1"></a>      <span class="at">error =</span> <span class="cf">function</span>(e) { older_ok <span class="ot">&lt;&lt;-</span> <span class="cn">FALSE</span>; <span class="cn">NULL</span> }</span>
+<span id="cb40-13"><a href="#cb40-13" tabindex="-1"></a>    )</span>
+<span id="cb40-14"><a href="#cb40-14" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb40-15"><a href="#cb40-15" tabindex="-1"></a>    older_ok <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb40-16"><a href="#cb40-16" tabindex="-1"></a>    older <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb40-17"><a href="#cb40-17" tabindex="-1"></a>  }</span></code></pre></div>
+<pre><code>## ✔ Loaded ← versioned.qs2 @ 10724799c972df69 [qs2]</code></pre>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">isTRUE</span>(older_ok)) {</span>
+<span id="cb42-2"><a href="#cb42-2" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Older: %d rows, %d columns</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">nrow</span>(older), <span class="fu">ncol</span>(older)))</span>
+<span id="cb42-3"><a href="#cb42-3" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb42-4"><a href="#cb42-4" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">&quot;Older: snapshot not available; skipping.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb42-5"><a href="#cb42-5" tabindex="-1"></a>  }</span></code></pre></div>
+<pre><code>## Older: 3 rows, 2 columns</code></pre>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a>  <span class="co"># Load specific version by ID (oldest)</span></span>
+<span id="cb44-2"><a href="#cb44-2" tabindex="-1"></a>  vid <span class="ot">&lt;-</span> versions<span class="sc">$</span>version_id[<span class="fu">nrow</span>(versions)]</span>
+<span id="cb44-3"><a href="#cb44-3" tabindex="-1"></a>  spec_ok <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb44-4"><a href="#cb44-4" tabindex="-1"></a>  specific <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
+<span id="cb44-5"><a href="#cb44-5" tabindex="-1"></a>    <span class="fu">st_load</span>(v_path, <span class="at">version =</span> vid, <span class="at">alias =</span> <span class="cn">NULL</span>),</span>
+<span id="cb44-6"><a href="#cb44-6" tabindex="-1"></a>    <span class="at">error =</span> <span class="cf">function</span>(e) { spec_ok <span class="ot">&lt;&lt;-</span> <span class="cn">FALSE</span>; <span class="cn">NULL</span> }</span>
+<span id="cb44-7"><a href="#cb44-7" tabindex="-1"></a>  )</span></code></pre></div>
+<pre><code>## ✔ Loaded ← versioned.qs2 @ 10724799c972df69 [qs2]</code></pre>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">isTRUE</span>(spec_ok) <span class="sc">&amp;&amp;</span> <span class="fu">isTRUE</span>(older_ok)) {</span>
+<span id="cb46-2"><a href="#cb46-2" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Specific version matches older: %s</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">identical</span>(specific, older))) </span>
+<span id="cb46-3"><a href="#cb46-3" tabindex="-1"></a>}</span></code></pre></div>
+<pre><code>## Specific version matches older: TRUE</code></pre>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a><span class="co"># Reset to default versioning</span></span>
+<span id="cb48-2"><a href="#cb48-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;content&quot;</span>)</span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   versioning = &quot;content&quot;</code></pre>
+<p>The <code>version</code> argument supports several modes:</p>
+<ul>
+<li><code>NULL</code> (default): loads the current artifact file</li>
+<li><code>0</code>: same as NULL, loads latest version</li>
+<li>Negative integers (<code>-1</code>, <code>-2</code>, etc.): load
+versions relative to latest</li>
+<li>Character string: specific version ID (from
+<code>st_versions()</code>)</li>
+<li><code>&quot;select&quot;</code>, <code>&quot;pick&quot;</code>, or
+<code>&quot;choose&quot;</code>: interactive menu (in interactive sessions)</li>
+</ul>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" tabindex="-1"></a><span class="co"># Interactive menu to choose a version (only works in interactive R sessions)</span></span>
+<span id="cb50-2"><a href="#cb50-2" tabindex="-1"></a><span class="co"># This will display a menu with formatted timestamps and file sizes</span></span>
+<span id="cb50-3"><a href="#cb50-3" tabindex="-1"></a>selected <span class="ot">&lt;-</span> <span class="fu">st_load</span>(v_path, <span class="at">version =</span> <span class="st">&quot;select&quot;</span>)</span>
+<span id="cb50-4"><a href="#cb50-4" tabindex="-1"></a></span>
+<span id="cb50-5"><a href="#cb50-5" tabindex="-1"></a><span class="co"># The menu looks like:</span></span>
+<span id="cb50-6"><a href="#cb50-6" tabindex="-1"></a><span class="co"># ℹ Select a version to load from versioned.qs2:</span></span>
+<span id="cb50-7"><a href="#cb50-7" tabindex="-1"></a><span class="co">#   Latest version is [1]</span></span>
+<span id="cb50-8"><a href="#cb50-8" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb50-9"><a href="#cb50-9" tabindex="-1"></a><span class="co"># Available versions:</span></span>
+<span id="cb50-10"><a href="#cb50-10" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb50-11"><a href="#cb50-11" tabindex="-1"></a><span class="co"># 1: [1] 2025-11-26 10:30:15 (0.12 MB) - 20251126T103015Z</span></span>
+<span id="cb50-12"><a href="#cb50-12" tabindex="-1"></a><span class="co"># 2: [2] 2025-11-26 10:30:10 (0.10 MB) - 20251126T103010Z</span></span>
+<span id="cb50-13"><a href="#cb50-13" tabindex="-1"></a><span class="co"># 3: [3] 2025-11-26 10:30:05 (0.08 MB) - 20251126T103005Z</span></span>
+<span id="cb50-14"><a href="#cb50-14" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb50-15"><a href="#cb50-15" tabindex="-1"></a><span class="co"># Selection: _</span></span></code></pre></div>
+</div>
+</div>
+<div id="sidecars-quick-metadata" class="section level2">
+<h2>5. Sidecars (quick metadata)</h2>
+<p>Sidecars live in an <code>stmeta/</code> directory next to the
+artifact (inside the artifact’s parent directory) and contain metadata
+such as <code>path</code>, <code>format</code>, <code>created_at</code>
+(UTC), <code>size_bytes</code>, <code>content_hash</code>,
+<code>code_hash</code>, <code>code_label</code>, and
+<code>parents</code> (a quick view).</p>
+<p><strong>Example:</strong> For artifact at
+<code>outputs/example.qs2/example.qs2</code>, the sidecar is at
+<code>outputs/example.qs2/stmeta/sidecar.json</code>.</p>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" tabindex="-1"></a>sc <span class="ot">&lt;-</span> <span class="fu">st_read_sidecar</span>(res<span class="sc">$</span>path)</span>
+<span id="cb51-2"><a href="#cb51-2" tabindex="-1"></a><span class="fu">str</span>(sc)</span></code></pre></div>
+<pre><code>## List of 11
+##  $ path        : chr &quot;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/stamp-output/example.qs2&quot;
+##  $ format      : chr &quot;qs2&quot;
+##  $ created_at  : chr &quot;2026-11-12T16:27:20.438178Z&quot;
+##  $ size_bytes  : int 256
+##  $ content_hash: chr &quot;a749ce9b38f6ce43&quot;
+##  $ code_hash   : NULL
+##  $ file_hash   : NULL
+##  $ code_label  : NULL
+##  $ parents     : list()
+##  $ attrs       : list()
+##  $ description : chr &quot;toy&quot;</code></pre>
+<p>The sidecar is intended for quick inspection and for storing metadata
+even when a version snapshot may not be recorded (e.g., when
+<code>versioning = &quot;content&quot;</code> and nothing changed). For
+reproducible lineage and rebuilds, <code>st_save()</code> writes a
+snapshot in the artifact’s <code>versions/</code> directory that
+includes committed copies of the artifact and its parents.json.</p>
+</div>
+<div id="versions-lineage-and-inspection" class="section level2">
+<h2>6. Versions, lineage, and inspection</h2>
+<p>The package maintains a simple catalog of versions. Version snapshots
+are stored in a <code>versions/</code> directory next to each artifact
+(not centralized in <code>.stamp/</code>).</p>
+<p>Useful functions:</p>
+<ul>
+<li><code>st_versions(path)</code> — list recorded versions for an
+artifact.</li>
+<li><code>st_latest(path)</code> — get the latest version id.</li>
+<li><code>st_load_version(path, version_id)</code> — load a specific
+recorded version.</li>
+<li><code>st_info(path)</code> — quick inspection: returns current
+sidecar, catalog info, snapshot dir (if present), and parents (from
+snapshot or sidecar fallback).</li>
+<li><code>st_lineage(path, depth=1)</code> — walk immediate or recursive
+parents.</li>
+</ul>
+<p>Example that demonstrates parents and lineage (parents passed to
+<code>st_save</code>):</p>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" tabindex="-1"></a><span class="co"># upstream artifact</span></span>
+<span id="cb53-2"><a href="#cb53-2" tabindex="-1"></a>in_path <span class="ot">&lt;-</span> <span class="st">&quot;upstream.qs&quot;</span></span>
+<span id="cb53-3"><a href="#cb53-3" tabindex="-1"></a><span class="fu">st_save</span>(<span class="fu">data.frame</span>(<span class="at">id=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>), in_path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/upstream.qs&#39;
+##   @ version 0d619e1d212bcf3d</code></pre>
+<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" tabindex="-1"></a>in_vid <span class="ot">&lt;-</span> <span class="fu">st_latest</span>(in_path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb55-2"><a href="#cb55-2" tabindex="-1"></a></span>
+<span id="cb55-3"><a href="#cb55-3" tabindex="-1"></a><span class="co"># derived artifact recording parent info</span></span>
+<span id="cb55-4"><a href="#cb55-4" tabindex="-1"></a>out_path <span class="ot">&lt;-</span> <span class="st">&quot;derived.qs&quot;</span></span>
+<span id="cb55-5"><a href="#cb55-5" tabindex="-1"></a>parents <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="at">path =</span> in_path, <span class="at">version_id =</span> in_vid))</span>
+<span id="cb55-6"><a href="#cb55-6" tabindex="-1"></a><span class="fu">st_save</span>(<span class="fu">data.frame</span>(<span class="at">id=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">v=</span><span class="dv">10</span>), out_path, <span class="at">parents =</span> parents, <span class="at">code_label =</span> <span class="st">&quot;multiply&quot;</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/derived.qs&#39;
+##   @ version 90e1057de8e7014d</code></pre>
+<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" tabindex="-1"></a><span class="fu">st_info</span>(out_path, <span class="at">alias =</span> <span class="cn">NULL</span>)<span class="sc">$</span>sidecar</span></code></pre></div>
+<pre><code>## $path
+## [1] &quot;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/derived.qs&quot;
+## 
+## $format
+## [1] &quot;qs2&quot;
+## 
+## $created_at
+## [1] &quot;2026-11-12T16:27:23.140851Z&quot;
+## 
+## $size_bytes
+## [1] 255
+## 
+## $content_hash
+## [1] &quot;44a2ea5b10fbc015&quot;
+## 
+## $code_hash
+## NULL
+## 
+## $file_hash
+## NULL
+## 
+## $code_label
+## [1] &quot;multiply&quot;
+## 
+## $parents
+##          path       version_id
+## 1 upstream.qs 0d619e1d212bcf3d
+## 
+## $attrs
+## list()</code></pre>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" tabindex="-1"></a><span class="fu">st_lineage</span>(out_path, <span class="at">depth =</span> <span class="dv">1</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>##   level
+## 1     1
+##                                                                                           child_path
+## 1 /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/derived.qs
+##      child_version
+## 1 90e1057de8e7014d
+##                                                                                                          parent_path
+## 1 /private/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpuEiUqr/Rbuild93b1171e1c4c/stamp/vignettes/upstream.qs
+##     parent_version
+## 1 0d619e1d212bcf3d</code></pre>
+<p>Notes on behavior - The sidecar always contains <code>parents</code>
+for quick inspection. However, in the default
+<code>versioning = &quot;content&quot;</code> mode a new committed snapshot (and
+its <code>parents.json</code>) will only be created when content or code
+changed. The vignette code above deliberately saves upstream and derived
+artifacts so a snapshot is recorded. - Version snapshots are stored in
+<code>&lt;artifact-dir&gt;/versions/&lt;version_id&gt;/</code>, not in
+<code>.stamp/versions/</code> (the centralized storage was removed in
+v0.0.9).</p>
+</div>
+<div id="primary-key-helpers-optional" class="section level2">
+<h2>7. Primary-key helpers (optional)</h2>
+<p>You can record a primary-key (pk) for an artifact in its sidecar to
+make it easier to identify rows later. Helpers:</p>
+<ul>
+<li><code>st_pk()</code> — normalize/validate a pk spec.</li>
+<li><code>st_add_pk(path, keys)</code> — record a pk in the artifact
+sidecar (optionally validate against on-disk content).</li>
+<li><code>st_inspect_pk(path)</code> — read pk from sidecar.</li>
+<li><code>st_with_pk(df, keys)</code> and <code>st_get_pk()</code> —
+in-memory helpers.</li>
+</ul>
+<p>Example:</p>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" tabindex="-1"></a><span class="fu">st_add_pk</span>(out_path, <span class="at">keys =</span> <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>))</span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   require_pk_on_load = &quot;FALSE&quot;</code></pre>
+<pre><code>## Warning: No primary key recorded for
+## &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/derived.qs&#39;.
+## ℹ You can add one with `st_add_pk()`.</code></pre>
+<pre><code>## ✔ Loaded [qs2] ←
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/derived.qs&#39;
+## ✔ Recorded primary key for &#39;derived.qs&#39; --&gt; id
+## ✔ stamp options updated
+##   require_pk_on_load = &quot;FALSE&quot;</code></pre>
+<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" tabindex="-1"></a><span class="fu">st_inspect_pk</span>(out_path)</span></code></pre></div>
+<pre><code>## [1] &quot;id&quot;</code></pre>
+<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" tabindex="-1"></a><span class="co"># load and filter by pk using st_filter</span></span>
+<span id="cb67-2"><a href="#cb67-2" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">st_load</span>(out_path, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Loaded [qs2] ←
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-vignette-940467fc316d/derived.qs&#39;</code></pre>
+<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" tabindex="-1"></a><span class="fu">st_filter</span>(df, <span class="fu">list</span>(<span class="at">id =</span> <span class="dv">1</span>))</span></code></pre></div>
+<pre><code>##   id  v
+## 1  1 10</code></pre>
+</div>
+<div id="retention-pruning" class="section level2">
+<h2>8. Retention / pruning</h2>
+<p>To control disk usage, <code>st_prune_versions()</code> prunes older
+version snapshots according to a retention policy. The simplest call
+applies the default project policy; you can also pass
+<code>policy</code> or use <code>dry_run = TRUE</code> to preview.</p>
+<div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" tabindex="-1"></a><span class="co"># dry-run to preview deletions for this artifact</span></span>
+<span id="cb71-2"><a href="#cb71-2" tabindex="-1"></a><span class="fu">st_prune_versions</span>(<span class="at">path =</span> out_path, <span class="at">policy =</span> <span class="dv">5</span>, <span class="at">dry_run =</span> <span class="cn">TRUE</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb71-3"><a href="#cb71-3" tabindex="-1"></a></span>
+<span id="cb71-4"><a href="#cb71-4" tabindex="-1"></a><span class="co"># apply retention (non-dry)</span></span>
+<span id="cb71-5"><a href="#cb71-5" tabindex="-1"></a><span class="fu">st_prune_versions</span>(<span class="at">path =</span> out_path, <span class="at">policy =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">5</span>, <span class="at">days =</span> <span class="dv">30</span>), <span class="at">dry_run =</span> <span class="cn">FALSE</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+</div>
+<div id="tips-and-conventions" class="section level2">
+<h2>9. Tips and conventions</h2>
+<ul>
+<li>Prefer <code>qs2</code> for artifact storage for speed/space, use
+JSON sidecars for readability during development.</li>
+<li>Pass <code>format =</code> to
+<code>st_save()</code>/<code>st_load()</code> when the file extension
+does not imply the format you want.</li>
+<li>Use <code>st_info()</code> and <code>st_lineage()</code> to inspect
+provenance; use <code>st_versions()</code> and
+<code>st_load_version()</code> to access historical snapshots.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

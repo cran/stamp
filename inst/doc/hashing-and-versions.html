@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Hashing, Change Detection and Versions</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Hashing, Change Detection and Versions</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Use development build when interactive *and* explicitly enabled via env var.</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>dev_mode <span class="ot">&lt;-</span> (<span class="fu">Sys.getenv</span>(<span class="st">&quot;DEV_VIGNETTES&quot;</span>, <span class="st">&quot;false&quot;</span>) <span class="sc">==</span> <span class="st">&quot;true&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="cf">if</span> (dev_mode <span class="sc">&amp;&amp;</span> <span class="fu">requireNamespace</span>(<span class="st">&quot;pkgload&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  pkgload<span class="sc">::</span><span class="fu">load_all</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    <span class="at">export_all =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="at">helpers =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="at">attach_testthat =</span> <span class="cn">FALSE</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  )</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="co"># fall back to the installed package (the path CRAN, CI, and pkgdown take)</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="fu">library</span>(stamp)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>old_opts <span class="ot">&lt;-</span> <span class="fu">st_opts_get</span>()</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>old_alias <span class="ot">&lt;-</span> <span class="fu">st_alias_get</span>()</span></code></pre></div>
+<p>This article explains how stamp detects changes and records versions.
+We’ll cover:</p>
+<ul>
+<li>Stable object hashing (<code>st_hash_obj()</code>),</li>
+<li>Code hashes recorded by <code>st_save(code = ...)</code>,</li>
+<li>Optional file hashes recorded by <code>st_save()</code> with
+<code>store_file_hash = TRUE</code>,</li>
+<li>Change-detection helpers (<code>st_changed()</code>,
+<code>st_changed_reason()</code>, <code>st_should_save()</code>),
+and</li>
+<li>The lightweight versions catalog (<code>st_versions()</code>,
+<code>st_latest()</code>, <code>st_load_version()</code>).</li>
+</ul>
+<p>The core idea: stamp compares object/code hashes and applicable
+restoration metadata with the saved state. For native RDS/QS2
+data.tables, original keys are recorded separately from the content
+hash. Equal hashes alone do not imply a skipped save if the original key
+descriptor changed.</p>
+<div id="recommended-options" class="section level2">
+<h2>Recommended options</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">st_opts_reset</span>()</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">st_opts</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">versioning =</span> <span class="st">&quot;content&quot;</span>, <span class="co"># skip write when content unchanged</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">code_hash =</span> <span class="cn">TRUE</span>, <span class="co"># store code hash when &#39;code=&#39; is provided to st_save()</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">store_file_hash =</span> <span class="cn">TRUE</span>, <span class="co"># compute &amp; store file hash after write</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">verify_on_load =</span> <span class="cn">TRUE</span>, <span class="co"># verify content on load (warn on mismatch)</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">meta_format =</span> <span class="st">&quot;both&quot;</span> <span class="co"># write JSON + QS2 sidecars</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>)</span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   versioning = &quot;content&quot;, code_hash = &quot;TRUE&quot;, store_file_hash = &quot;TRUE&quot;,
+##   verify_on_load = &quot;TRUE&quot;, meta_format = &quot;both&quot;</code></pre>
+</div>
+<div id="save-with-hashes-and-skip-if-content-identical" class="section level2">
+<h2>Save with hashes (and skip if content identical)</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;stamp-hashing-&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">st_init</span>(root)</span></code></pre></div>
+<pre><code>## ✔ stamp initialized
+##   alias: default
+##   root:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d
+##   state:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/.stamp</code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="st">&quot;demo.qs&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># First write: creates artifact + sidecars + catalog entry</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="fu">st_save</span>(x, p, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/demo.qs&#39;
+##   @ version 5e9f01acdfbfaa0d</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Second write, same content &amp; same code: skipped (no new version)</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">st_save</span>(x, p, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Skip save (reason: no_change_policy) for
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/demo.qs&#39;</code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">st_versions</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>)) <span class="co"># should be 1</span></span></code></pre></div>
+<pre><code>## [1] 1</code></pre>
+<p>In the snippet above the data.frame content, code and applicable
+restoration state are unchanged, so content policy skips the second
+save. For a data.table, a key-only change can instead create a metadata
+version without changing its content hash; unkeyed inputs never receive
+an inferred key.</p>
+<p>Note: the first write will always create the artifact and its
+sidecar(s). If you see the first write skipped, check that the path you
+passed to <code>st_save()</code> exactly matches subsequent calls.</p>
+<p>If you <strong>change content</strong> (or <strong>change the
+code</strong>), a new version is recorded:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>x2 <span class="ot">&lt;-</span> <span class="fu">transform</span>(x, <span class="at">a =</span> a <span class="sc">+</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">st_save</span>(x2, p, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/demo.qs&#39;
+##   @ version 7f1e06c83ddd99a2</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">st_versions</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>)) <span class="co"># now 2</span></span></code></pre></div>
+<pre><code>## [1] 2</code></pre>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">st_latest</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>) <span class="co"># latest version id (string)</span></span></code></pre></div>
+<pre><code>## [1] &quot;7f1e06c83ddd99a2&quot;</code></pre>
+<blockquote>
+<p><strong>Policy:</strong> By design, changing the <code>code=</code>
+you pass to <code>st_save()</code> creates a new version even if
+<code>x</code> is identical. This makes code provenance explicit.</p>
+</blockquote>
+<p>A short practical pattern:</p>
+<ul>
+<li>Pass your transformation code to
+<code>st_save(..., code = &lt;function or expression&gt;)</code> so
+stamp can record the code hash.</li>
+<li>Use <code>st_changed()</code> or <code>st_should_save()</code> to
+cheaply decide whether to run expensive computations before calling
+<code>st_save()</code>.</li>
+</ul>
+</div>
+<div id="inspect-sidecars-metadata" class="section level2">
+<h2>Inspect sidecars &amp; metadata</h2>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>meta <span class="ot">&lt;-</span> <span class="fu">st_read_sidecar</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>meta[<span class="fu">c</span>(</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="st">&quot;format&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="st">&quot;created_at&quot;</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="st">&quot;size_bytes&quot;</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  <span class="st">&quot;content_hash&quot;</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>  <span class="st">&quot;code_hash&quot;</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="st">&quot;file_hash&quot;</span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>)]</span></code></pre></div>
+<pre><code>## $format
+## [1] &quot;qs2&quot;
+## 
+## $created_at
+## [1] &quot;2026-11-12T16:27:17.624624Z&quot;
+## 
+## $size_bytes
+## [1] 196
+## 
+## $content_hash
+## [1] &quot;989888efe871dabb&quot;
+## 
+## $code_hash
+## [1] &quot;488e8fa49c740261&quot;
+## 
+## $file_hash
+## [1] &quot;4a608c8aeaab8722&quot;</code></pre>
+<p>Explanation:</p>
+<ul>
+<li><p><code>content_hash</code> is the stable hash of the R object
+written (via <code>st_hash_obj()</code>).</p></li>
+<li><p><code>code_hash</code> is recorded when you provide
+<code>code=</code> to <code>st_save()</code>.</p></li>
+<li><p><code>file_hash</code> is computed after the file write (if
+<code>store_file_hash = TRUE</code>) and can be used to detect external
+file tampering.</p></li>
+<li><p><code>content_hash</code> comes from
+<code>st_hash_obj(x)</code></p></li>
+<li><p><code>code_hash</code> describes the function, expression, or
+text supplied as <code>code=</code></p></li>
+<li><p><code>file_hash</code> is optional (post-write) and is used to
+verify on load</p></li>
+</ul>
+</div>
+<div id="change-detection-without-writing" class="section level2">
+<h2>Change detection (without writing)</h2>
+<p>Use these <strong>before</strong> doing expensive work, to decide
+whether to recompute.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>x_same <span class="ot">&lt;-</span> x2</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>x_new <span class="ot">&lt;-</span> <span class="fu">transform</span>(x2, <span class="at">a =</span> a <span class="sc">+</span> <span class="dv">10</span><span class="dt">L</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="fu">st_changed</span>(p, <span class="at">x =</span> x_same, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## $changed
+## [1] FALSE
+## 
+## $reason
+## [1] &quot;no_change&quot;
+## 
+## $details
+## $details$content_changed
+## [1] FALSE
+## 
+## $details$code_changed
+## [1] FALSE
+## 
+## $details$file_changed
+## [1] FALSE</code></pre>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">st_changed_reason</span>(p, <span class="at">x =</span> x_same, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>) <span class="co"># &quot;no_change&quot;</span></span></code></pre></div>
+<pre><code>## [1] &quot;no_change&quot;</code></pre>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">st_changed</span>(p, <span class="at">x =</span> x_new, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## $changed
+## [1] TRUE
+## 
+## $reason
+## [1] &quot;content&quot;
+## 
+## $details
+## $details$content_changed
+## [1] TRUE
+## 
+## $details$code_changed
+## [1] FALSE
+## 
+## $details$file_changed
+## [1] FALSE</code></pre>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">st_changed_reason</span>(p, <span class="at">x =</span> x_new, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>) <span class="co"># &quot;content&quot;</span></span></code></pre></div>
+<pre><code>## [1] &quot;content&quot;</code></pre>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="fu">st_should_save</span>(p, <span class="at">x =</span> x_same, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>) <span class="co"># recommends skip</span></span></code></pre></div>
+<pre><code>## $save
+## [1] FALSE
+## 
+## $reason
+## [1] &quot;no_change_policy&quot;</code></pre>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="fu">st_should_save</span>(p, <span class="at">x =</span> x_new, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>) <span class="co"># recommends save</span></span></code></pre></div>
+<pre><code>## $save
+## [1] TRUE
+## 
+## $reason
+## [1] &quot;content&quot;</code></pre>
+<p>When you call <code>st_changed()</code> or
+<code>st_changed_reason()</code> you avoid performing any file writes.
+These helpers are ideal as guards inside functions that compute
+expensive results only when necessary:</p>
+<p>Example pattern inside your pipeline function:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">st_should_save</span>(p, <span class="at">x =</span> out, <span class="at">code =</span> my_transform)<span class="sc">$</span>save) {</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>  <span class="fu">st_save</span>(out, p, <span class="at">code =</span> my_transform)</span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>  <span class="fu">message</span>(<span class="st">&quot;Skipping write; content and code unchanged&quot;</span>)</span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="loading-specific-versions" class="section level2">
+<h2>Loading specific versions</h2>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>vids <span class="ot">&lt;-</span> <span class="fu">st_versions</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a><span class="fu">head</span>(vids)</span></code></pre></div>
+<pre><code>##          version_id      artifact_id     content_hash        code_hash
+##              &lt;char&gt;           &lt;char&gt;           &lt;char&gt;           &lt;char&gt;
+## 1: 7f1e06c83ddd99a2 a0e3f417a97cded8 989888efe871dabb 488e8fa49c740261
+## 2: 5e9f01acdfbfaa0d a0e3f417a97cded8 62ba8debaab06c1c 488e8fa49c740261
+##    size_bytes                  created_at sidecar_format
+##         &lt;num&gt;                      &lt;char&gt;         &lt;char&gt;
+## 1:        196 2026-11-12T16:27:17.624624Z           both
+## 2:        245 2026-11-12T16:27:17.515495Z           both</code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>vid_latest <span class="ot">&lt;-</span> <span class="fu">st_latest</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>obj_latest <span class="ot">&lt;-</span> <span class="fu">st_load_version</span>(p, vid_latest, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Loaded ← demo.qs @ 7f1e06c83ddd99a2 [qs2]</code></pre>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a><span class="co"># Load an older version by id</span></span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(vids) <span class="sc">&gt;</span> <span class="dv">1</span><span class="dt">L</span>) {</span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a>  vid_old <span class="ot">&lt;-</span> vids<span class="sc">$</span>version_id[[<span class="fu">nrow</span>(vids)]]</span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a>  obj_old <span class="ot">&lt;-</span> <span class="fu">st_load_version</span>(p, vid_old, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a>}</span></code></pre></div>
+<pre><code>## ✔ Loaded ← demo.qs @ 5e9f01acdfbfaa0d [qs2]</code></pre>
+<p><code>st_versions()</code> returns a table of version metadata. Each
+row includes the <code>version_id</code>, <code>created_at</code>, and a
+snapshot of sidecar fields available at commit time. Use
+<code>st_load_version()</code> to restore the artifact as it was at that
+version.</p>
+<div id="where-are-versions-stored" class="section level3">
+<h3>Where are versions stored?</h3>
+<p>Snapshots live in a <code>versions/</code> directory <strong>next to
+each artifact</strong>, not centralized in <code>.stamp/</code>. Each
+artifact manages its own version history.</p>
+<p><strong>Storage pattern:</strong>
+<code>&lt;root&gt;/&lt;path&gt;/&lt;filename&gt;/versions/&lt;version_id&gt;/</code></p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="st">&quot;demo.qs&quot;</span></span>
+<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb39-3"><a href="#cb39-3" tabindex="-1"></a></span>
+<span id="cb39-4"><a href="#cb39-4" tabindex="-1"></a><span class="co"># Write once to create a version snapshot</span></span>
+<span id="cb39-5"><a href="#cb39-5" tabindex="-1"></a><span class="fu">st_save</span>(x, p, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/demo.qs&#39;
+##   @ version c09d9e0ee306f350</code></pre>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" tabindex="-1"></a><span class="co"># Version history is stored next to the artifact</span></span>
+<span id="cb41-2"><a href="#cb41-2" tabindex="-1"></a>info <span class="ot">&lt;-</span> <span class="fu">st_info</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb41-3"><a href="#cb41-3" tabindex="-1"></a>artifact_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path_dir</span>(info<span class="sc">$</span>sidecar<span class="sc">$</span>path)  <span class="co"># e.g., root/demo.qs/</span></span>
+<span id="cb41-4"><a href="#cb41-4" tabindex="-1"></a>vroot <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(artifact_dir, <span class="st">&quot;versions&quot;</span>)</span>
+<span id="cb41-5"><a href="#cb41-5" tabindex="-1"></a></span>
+<span id="cb41-6"><a href="#cb41-6" tabindex="-1"></a><span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">dir_exists</span>(vroot)) {</span>
+<span id="cb41-7"><a href="#cb41-7" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Versions directory:&quot;</span>, vroot, <span class="st">&quot;</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb41-8"><a href="#cb41-8" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">dir_tree</span>(vroot, <span class="at">recurse =</span> <span class="cn">TRUE</span>, <span class="at">all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb41-9"><a href="#cb41-9" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb41-10"><a href="#cb41-10" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;No versions directory found (versioning may be disabled)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb41-11"><a href="#cb41-11" tabindex="-1"></a>}</span></code></pre></div>
+<pre><code>## No versions directory found (versioning may be disabled)</code></pre>
+<p>Each snapshot dir contains:</p>
+<ul>
+<li><code>artifact</code> — a copy of the saved file</li>
+<li><code>sidecar.json</code> and/or <code>sidecar.qs2</code> —
+depending on <code>meta_format</code></li>
+</ul>
+<p>Additionally each snapshot may include a <code>parents.json</code>
+file capturing committed lineage between artifacts; this is created when
+stamp records explicit parents during a commit. Sidecar metadata (in
+<code>stmeta/</code> next to the artifact) is the primary local source
+used to decide whether to write, while snapshots are the long-term
+committed record.</p>
+<p><strong>Note:</strong> Version directories are now distributed (one
+<code>versions/</code> folder per artifact), not centralized in
+<code>.stamp/versions/</code>. This makes it easy to locate all history
+for a specific artifact.</p>
+</div>
+</div>
+<div id="integrity-checks-on-load-optional" class="section level2">
+<h2>Integrity checks on load (optional)</h2>
+<p>If <code>verify_on_load = TRUE</code> and a <code>content_hash</code>
+exists in the sidecar, <code>st_load()</code> recomputes the object’s
+hash and warns if it differs. A mismatch can indicate external changes,
+stale metadata, or a conversion by the file format.</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">st_load</span>(p, <span class="at">alias =</span> <span class="cn">NULL</span>)) <span class="co"># triggers optional verify; warns on mismatch</span></span></code></pre></div>
+<pre><code>## Warning: No primary key recorded for
+## &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/demo.qs&#39;.
+## ℹ You can add one with `st_add_pk()`.</code></pre>
+<pre><code>## ✔ Loaded [qs2] ←
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/demo.qs&#39;</code></pre>
+<p>If <code>verify_on_load = TRUE</code>, <code>st_load()</code>
+recomputes <code>st_hash_obj()</code> and compares it to the
+<code>content_hash</code> recorded in the sidecar or snapshot. Compare
+the loaded data with the original source before updating metadata or
+saving again. Use RDS or QS2 when exact ‘R’ object round-trips are
+required.</p>
+</div>
+<div id="troubleshooting" class="section level2">
+<h2>Troubleshooting</h2>
+<p><strong>Q: The first <code>st_save()</code> was skipped and
+<code>st_versions(p)</code> is 0.</strong> A: The first write should
+<strong>never</strong> be skipped. Ensure you’re using the current
+<code>st_should_save()</code> which returns <code>save = TRUE</code>
+when the artifact is missing or the sidecar is missing.</p>
+<p><strong>Q: <code>st_changed_reason()</code> says
+<code>&quot;missing_meta&quot;</code>.</strong> A: The artifact exists but the
+sidecar was removed or is unreadable. Call
+<code>st_save(x, p, code = ...)</code> once; it will re-materialize
+metadata and record a version.</p>
+<p><strong>Q: Changing only <code>code=</code> didn’t create a new
+version.</strong> A: By design, a code change <strong>does</strong>
+create a new version. Confirm
+<code>st_opts(&quot;code_hash&quot;, .get = TRUE)</code> is <code>TRUE</code> and
+you passed <code>code=</code> consistently (e.g., a function literal,
+not different object pointers to identical functions in rare cases).</p>
+<p><strong>Q: CSV round-trips aren’t byte-identical.</strong> A:
+<code>data.table::fread/fwrite</code> may coerce types (e.g., integers
+vs doubles). Compare with relaxed checks or coerce types before
+comparison.</p>
+<p><strong>Q: I see a warning on load about hash mismatch.</strong> A:
+With <code>verify_on_load = TRUE</code>, <strong>stamp</strong>
+recomputes the object hash and warns if it differs from the sidecar’s
+<code>content_hash</code>. The cause can be an external change, stale
+metadata, or a format conversion such as the CSV type changes described
+above. Check the data before saving again.</p>
+<p><strong>Q: <code>qs2</code> isn’t installed.</strong> A:
+<code>qs2</code> is a required dependency. The <code>&quot;qs2&quot;</code>
+handler does not fall back to <code>{qs}</code>. Restore the
+<code>{qs2}</code> installation before reading or writing QS2
+artifacts.</p>
+<p><strong>Q: Sidecars not appearing.</strong> A: Check
+<code>st_opts(&quot;meta_format&quot;, .get = TRUE)</code> — set to
+<code>&quot;json&quot;</code>, <code>&quot;qs2&quot;</code>, or <code>&quot;both&quot;</code>.
+Sidecars are written to <code>stmeta/</code> next to the artifact.</p>
+<p><strong>Q: Versions aren’t where I expect.</strong> A: Version
+snapshots now live <strong>next to each artifact</strong> in
+<code>&lt;artifact-dir&gt;/versions/&lt;version_id&gt;/</code>, not
+centralized in <code>.stamp/versions/</code>. Use
+<code>st_info(path)$snapshot_dir</code> to find the exact location, or
+explore <code>&lt;artifact-dir&gt;/versions/</code> directly.</p>
+</div>
+<div id="tips-conventions" class="section level2">
+<h2>Tips &amp; conventions</h2>
+<ul>
+<li>Keep <code>versioning = &quot;content&quot;</code> for reproducible artifacts;
+use <code>&quot;timestamp&quot;</code> if you want a new version on every save;
+<code>&quot;off&quot;</code> to skip versioning entirely.</li>
+<li>Use <code>st_changed()</code> / <code>st_should_save()</code> to
+gate expensive computation inside your own functions.</li>
+<li>Sidecars: prefer <code>meta_format = &quot;json&quot;</code> for readability,
+<code>&quot;qs2&quot;</code> for compactness, or <code>&quot;both&quot;</code> for
+redundancy.</li>
+</ul>
+<p>Further reading / next steps:</p>
+<ul>
+<li>See the <code>lineage-rebuilds</code> vignette for how committed
+<code>parents</code> and sidecar parents interact during
+<code>st_rebuild()</code>.</li>
+<li>Consider recording <code>code=</code> for critical data
+transformations so provenance is preserved even when object content is
+identical.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

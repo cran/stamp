@@ -1,0 +1,39 @@
+Package: stamp
+Title: Reproducible Artifact Store with Sidecars and Version History
+Description: Stores 'R' objects with sidecar metadata, including hashes,
+    provenance, and primary keys. Keeps an immutable version history and
+    removes older versions according to retention policies. Tracks changes
+    and dependencies so that analytical outputs remain traceable and
+    reproducible across sessions.
+Version: 0.1.1
+Authors@R: c(
+    person("R.Andres", "Castaneda",
+        email = "acastanedaa@worldbank.org",
+        role = c("aut", "cre", "cph"),
+        comment = c(ORCID = "0000-0003-1154-1374")),
+    person("Diana C.", "Garcia Rojas",
+        email = "dgarciarojas@worldbank.org",
+        role = c("aut", "cph"),
+        comment = c(ORCID = "0000-0001-9423-3865")))
+URL: https://randrescastaneda.github.io/stamp/,
+        https://github.com/randrescastaneda/stamp
+BugReports: https://github.com/randrescastaneda/stamp/issues
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports: cli (>= 3.4.1), fs (>= 1.5.2), rlang (>= 1.0.6), secretbase,
+        jsonlite, data.table (>= 1.14.6), utils, nanoparquet, qs2
+Suggests: fst (>= 0.9.8), testthat (>= 3.1.5), knitr, rmarkdown,
+        filelock, collapse, withr, pkgload, covr, callr
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+Config/roxygen2/version: 8.0.0
+NeedsCompilation: no
+Packaged: 2026-11-12 16:27:35 UTC; acastanedaa
+Author: R.Andres Castaneda [aut, cre, cph] (ORCID:
+    <https://orcid.org/0000-0003-1154-1374>),
+  Diana C. Garcia Rojas [aut, cph] (ORCID:
+    <https://orcid.org/0000-0001-9423-3865>)
+Maintainer: R.Andres Castaneda <acastanedaa@worldbank.org>
+Repository: CRAN
+Date/Publication: 2026-12-04 18:00:02 UTC

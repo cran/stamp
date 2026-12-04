@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Version Retention, Pruning, and Table Metadata</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Version Retention, Pruning, and Table
+Metadata</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Use development build when interactive *and* explicitly enabled via env var.</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>dev_mode <span class="ot">&lt;-</span> (<span class="fu">Sys.getenv</span>(<span class="st">&quot;DEV_VIGNETTES&quot;</span>, <span class="st">&quot;false&quot;</span>) <span class="sc">==</span> <span class="st">&quot;true&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="cf">if</span> (dev_mode <span class="sc">&amp;&amp;</span> <span class="fu">requireNamespace</span>(<span class="st">&quot;pkgload&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  pkgload<span class="sc">::</span><span class="fu">load_all</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    <span class="at">export_all =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="at">helpers =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="at">attach_testthat =</span> <span class="cn">FALSE</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  )</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="co"># fall back to the installed package (the path CRAN, CI, and pkgdown take)</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="fu">library</span>(stamp)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>old_opts <span class="ot">&lt;-</span> <span class="fu">st_opts_get</span>()</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>old_alias <span class="ot">&lt;-</span> <span class="fu">st_alias_get</span>()</span></code></pre></div>
+<p>This vignette shows how to keep your <strong>versions store</strong>
+lean and your <strong>tables self-describing</strong>:</p>
+<ul>
+<li><strong>Retention &amp; pruning</strong>: keep only the versions you
+need, either <strong>automatically after each save</strong> or
+<strong>on demand</strong>.</li>
+<li><strong>Table metadata</strong>: record <strong>primary keys
+(PKs)</strong> and sidecar metadata so downstream code understands the
+<strong>grain</strong> and integrity of each table.</li>
+</ul>
+<p>Key APIs:</p>
+<ul>
+<li>Global retention:
+<code>st_opts(retain_versions = policy)</code></li>
+<li>Ad-hoc pruning:
+<code>st_prune_versions(path = NULL, policy = ..., dry_run = FALSE)</code></li>
+<li>PK metadata: <code>st_save(..., pk = c(...))</code>,
+<code>st_add_pk()</code>, <code>st_inspect_pk()</code></li>
+</ul>
+<p><strong>Policy syntax</strong> (for <code>retain_versions</code> or
+<code>st_prune_versions(policy=...)</code>):</p>
+<ul>
+<li><code>Inf</code> (default): keep everything.</li>
+<li>Integer <code>n</code>: keep the <strong>n latest</strong> versions
+per artifact.</li>
+<li>List union: <code>list(n = 5, days = 14)</code> keeps the <strong>5
+latest</strong> <strong>or</strong> anything from the <strong>last 14
+days</strong> (latest is <em>always</em> protected).</li>
+</ul>
+<blockquote>
+<p>Implementation note: we recommend your package initializes
+<code>retain_versions = Inf</code> via <code>st_opts()</code> defaults.
+If you wire <code>.st_apply_retention()</code> at the end of
+<code>st_save()</code>, retention will be enforced automatically after
+each write. Otherwise, use <code>st_prune_versions()</code>
+explicitly.</p>
+</blockquote>
+<hr />
+<div id="minimal-project-scaffold-temp" class="section level2">
+<h2>Minimal project scaffold (temp)</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;stamp-retention-&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">st_init</span>(root)</span></code></pre></div>
+<pre><code>## ℹ Rebasing default alias to new folder.
+##   Existing:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-hashing-94044510696d/.stamp
+##   Requested:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/.stamp
+## ✔ stamp initialized
+##   alias: default
+##   root:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e
+##   state:
+##   /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/.stamp</code></pre>
+<p>We’ll create a few artifacts and multiple versions to demonstrate
+pruning:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>pA <span class="ot">&lt;-</span> <span class="st">&quot;A.qs&quot;</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>pB <span class="ot">&lt;-</span> <span class="st">&quot;B.qs&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>pC <span class="ot">&lt;-</span> <span class="st">&quot;C.qs&quot;</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>xA1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>xA2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>xA3 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>xB1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">b =</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>])</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>xB2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">b =</span> letters[<span class="dv">2</span><span class="sc">:</span><span class="dv">4</span>])</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>xC1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">c =</span> <span class="dv">10</span><span class="sc">:</span><span class="dv">12</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co"># Keep retention OFF initially so we can create multiple versions</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">retain_versions =</span> <span class="cn">Inf</span>)</span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   retain_versions = &quot;Inf&quot;</code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">st_save</span>(xA1, pA, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/A.qs&#39;
+##   @ version 290c63b79e4ae098</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">st_save</span>(xA2, pA, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/A.qs&#39;
+##   @ version 872c9e4657d30c5d</code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">st_save</span>(xA3, pA, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/A.qs&#39;
+##   @ version 0ce66b0c3286f611</code></pre>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">st_save</span>(xB1, pB, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/B.qs&#39;
+##   @ version 9f6cf1dfe890e445</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">st_save</span>(xB2, pB, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/B.qs&#39;
+##   @ version 610fb0f111a21a68</code></pre>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">st_save</span>(xC1, pC, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/C.qs&#39;
+##   @ version 0e1e4f4a08892504</code></pre>
+<p>Inspect store &amp; catalog:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># Show version directories for each artifact (now stored per-artifact)</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="co"># Versions are stored in &lt;artifact_folder&gt;/versions/&lt;version_id&gt;/</span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>info_a <span class="ot">&lt;-</span> <span class="fu">st_info</span>(pA, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>artifact_dir_a <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path_dir</span>(info_a<span class="sc">$</span>sidecar<span class="sc">$</span>path)</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>versions_dir_a <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(artifact_dir_a, <span class="st">&quot;versions&quot;</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">dir_exists</span>(versions_dir_a)) {</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;A.qs versions:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">dir_tree</span>(versions_dir_a, <span class="at">recurse =</span> <span class="dv">1</span>)</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>}</span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">st_versions</span>(pA, <span class="at">alias =</span> <span class="cn">NULL</span>))</span></code></pre></div>
+<pre><code>##          version_id      artifact_id     content_hash        code_hash
+##              &lt;char&gt;           &lt;char&gt;           &lt;char&gt;           &lt;char&gt;
+## 1: 0ce66b0c3286f611 73b433835100012d c9013165cc863a51 488e8fa49c740261
+## 2: 872c9e4657d30c5d 73b433835100012d 84993efe38ccb7b3 488e8fa49c740261
+## 3: 290c63b79e4ae098 73b433835100012d 62ba8debaab06c1c 488e8fa49c740261
+##    size_bytes                  created_at sidecar_format
+##         &lt;num&gt;                      &lt;char&gt;         &lt;char&gt;
+## 1:        244 2026-11-12T16:27:32.830847Z           json
+## 2:        244 2026-11-12T16:27:32.814810Z           json
+## 3:        245 2026-11-12T16:27:32.798739Z           json</code></pre>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">st_versions</span>(pB, <span class="at">alias =</span> <span class="cn">NULL</span>))</span></code></pre></div>
+<pre><code>##          version_id      artifact_id     content_hash        code_hash
+##              &lt;char&gt;           &lt;char&gt;           &lt;char&gt;           &lt;char&gt;
+## 1: 610fb0f111a21a68 443090314fd0ac0d e36478ccde810d51 488e8fa49c740261
+## 2: 9f6cf1dfe890e445 443090314fd0ac0d c215a395b52ae175 488e8fa49c740261
+##    size_bytes                  created_at sidecar_format
+##         &lt;num&gt;                      &lt;char&gt;         &lt;char&gt;
+## 1:        200 2026-11-12T16:27:32.859673Z           json
+## 2:        203 2026-11-12T16:27:32.845046Z           json</code></pre>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">st_versions</span>(pC, <span class="at">alias =</span> <span class="cn">NULL</span>))</span></code></pre></div>
+<pre><code>##          version_id      artifact_id     content_hash        code_hash
+##              &lt;char&gt;           &lt;char&gt;           &lt;char&gt;           &lt;char&gt;
+## 1: 0e1e4f4a08892504 f1be02c65bd154b4 497f4b4163bba213 488e8fa49c740261
+##    size_bytes                  created_at sidecar_format
+##         &lt;num&gt;                      &lt;char&gt;         &lt;char&gt;
+## 1:        245 2026-11-12T16:27:32.874798Z           json</code></pre>
+<hr />
+</div>
+<div id="ad-hoc-pruning-explicit-runs" class="section level2">
+<h2>Ad-hoc pruning (explicit runs)</h2>
+<p>Use this when you want <strong>full control</strong> (e.g.,
+pre-release cleanup, occasional housekeeping, or when you don’t wire
+auto-retention into <code>st_save()</code>).</p>
+<div id="keep-the-n-latest-for-a-specific-artifact" class="section level3">
+<h3>Keep the <strong>n latest</strong> for a specific artifact</h3>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="co"># Dry run (safe preview)</span></span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="fu">st_prune_versions</span>(<span class="at">path =</span> pA, <span class="at">policy =</span> <span class="dv">2</span>, <span class="at">dry_run =</span> <span class="cn">TRUE</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ DRY RUN: 1 version would be pruned across 1 artifact.
+##   Estimated space reclaimed: ~245 bytes</code></pre>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="co"># Apply pruning</span></span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>repA <span class="ot">&lt;-</span> <span class="fu">st_prune_versions</span>(<span class="at">path =</span> pA, <span class="at">policy =</span> <span class="dv">2</span>, <span class="at">dry_run =</span> <span class="cn">FALSE</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>repA</span></code></pre></div>
+<pre><code>##         artifact_id
+##              &lt;char&gt;
+## 1: 73b433835100012d
+##                                                                                   artifact_path
+##                                                                                          &lt;char&gt;
+## 1: /var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/A.qs
+##          version_id                  created_at size_bytes protected reason
+##              &lt;char&gt;                      &lt;char&gt;      &lt;num&gt;    &lt;lgcl&gt; &lt;char&gt;
+## 1: 290c63b79e4ae098 2026-11-12T16:27:32.798739Z        245     FALSE policy</code></pre>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">st_versions</span>(pA, <span class="at">alias =</span> <span class="cn">NULL</span>)) <span class="co"># &lt;= 2; latest always protected</span></span></code></pre></div>
+<pre><code>## [1] 2</code></pre>
+<p>Practical tip: always run the <code>dry_run = TRUE</code> preview and
+inspect <code>repA</code> before calling with
+<code>dry_run = FALSE</code>. The returned table indicates which
+snapshots would be removed and allows you to store that plan in CI logs
+for audit.</p>
+</div>
+<div id="keep-by-recency-window-across-the-entire-catalog" class="section level3">
+<h3>Keep by <strong>recency window</strong> across the entire
+catalog</h3>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="co"># Keep anything from the last 14 days; preview first</span></span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a><span class="fu">st_prune_versions</span>(<span class="at">policy =</span> <span class="fu">list</span>(<span class="at">days =</span> <span class="dv">14</span>), <span class="at">dry_run =</span> <span class="cn">TRUE</span>, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Retention policy matched zero versions; nothing to prune.</code></pre>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a><span class="co"># Apply</span></span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>repAll <span class="ot">&lt;-</span> <span class="fu">st_prune_versions</span>(<span class="at">policy =</span> <span class="fu">list</span>(<span class="at">days =</span> <span class="dv">14</span>), <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Retention policy matched zero versions; nothing to prune.</code></pre>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="fu">head</span>(repAll)</span></code></pre></div>
+<pre><code>## Empty data.table (0 rows and 7 cols): artifact_id,artifact_path,version_id,created_at,size_bytes,protected...</code></pre>
+</div>
+<div id="combine-count-recency-union-semantics" class="section level3">
+<h3>Combine <strong>count + recency</strong> (union semantics)</h3>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a><span class="co"># Keep last 2 versions OR any version created within 7 days</span></span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a><span class="fu">st_prune_versions</span>(<span class="at">policy =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">2</span>, <span class="at">days =</span> <span class="dv">7</span>), <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Retention policy matched zero versions; nothing to prune.</code></pre>
+<p><strong>What the report returns</strong></p>
+<p>A data frame with <code>artifact_path</code>,
+<code>version_id</code>, <code>created_at</code>, and
+<code>action</code> (<code>keep</code>/<code>delete</code>). Use
+<code>dry_run = TRUE</code> to log/approve a plan before destructive
+actions (recommended on shared infra/CI).</p>
+<p><strong>Edge cases &amp; guarantees</strong></p>
+<ul>
+<li><strong>Latest version is always protected</strong> (even if it
+falls outside your policy window).</li>
+<li>Time windows are computed from each version’s
+<code>created_at</code> in the catalog.</li>
+<li>Pruning is <strong>idempotent</strong>: re-running with the same
+policy won’t remove more once the policy is satisfied.</li>
+</ul>
+<hr />
+</div>
+</div>
+<div id="automatic-pruning-on-every-st_save" class="section level2">
+<h2>Automatic pruning (on every <code>st_save()</code>)</h2>
+<p>If you call an internal <code>.st_apply_retention()</code> at the end
+of <code>st_save()</code>, you can choose a global policy and stop
+thinking about it:</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a><span class="co"># Keep only the latest 2 versions per artifact going forward</span></span>
+<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">retain_versions =</span> <span class="dv">2</span>)</span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   retain_versions = &quot;2&quot;</code></pre>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a><span class="co"># New save writes + immediate prune</span></span>
+<span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a>xA4 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> <span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" tabindex="-1"></a><span class="fu">st_save</span>(xA4, pA, <span class="at">code =</span> <span class="cf">function</span>(z) z, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/A.qs&#39;
+##   @ version fa63e507dab5ab0c</code></pre>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">st_versions</span>(pA, <span class="at">alias =</span> <span class="cn">NULL</span>)) <span class="co"># &lt;= 2</span></span></code></pre></div>
+<pre><code>## [1] 2</code></pre>
+<p>If you enable automatic pruning via
+<code>st_opts(retain_versions = &lt;policy&gt;)</code>,
+<code>.st_apply_retention()</code> will be invoked after each
+<code>st_save()</code> and prune according to the policy for the
+just-written artifact. This keeps your versions directory compact
+without extra housekeeping steps.</p>
+<p>Be cautious when enabling aggressive retention (small <code>n</code>
+or short <code>days</code>) in shared or collaborative projects: set
+<code>dry_run = TRUE</code> in CI or have an approval step before
+destructive pruning.</p>
+<p>Disable auto-pruning:</p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">retain_versions =</span> <span class="cn">Inf</span>) <span class="co"># keep all versions</span></span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   retain_versions = &quot;Inf&quot;</code></pre>
+<p><strong>Where to set this</strong> For project-wide behavior, call
+<code>st_opts(retain_versions = ...)</code> in your project setup script
+after loading <code>stamp</code>.</p>
+<hr />
+</div>
+<div id="primary-key-metadata-load-time-checks" class="section level2">
+<h2>Primary-key metadata &amp; load-time checks</h2>
+<p>Milestone 4 adds <strong>PK metadata</strong> so each table carries
+its <strong>identity</strong>. This improves join safety,
+reproducibility, and downstream tooling (e.g., merge validation).</p>
+<div id="record-pk-at-save-time-recommended" class="section level3">
+<h3>Record PK at save time (recommended)</h3>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb46-2"><a href="#cb46-2" tabindex="-1"></a>  <span class="at">country =</span> <span class="fu">c</span>(<span class="st">&quot;PER&quot;</span>, <span class="st">&quot;PER&quot;</span>, <span class="st">&quot;COL&quot;</span>),</span>
+<span id="cb46-3"><a href="#cb46-3" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">2023</span>, <span class="dv">2024</span>, <span class="dv">2023</span>),</span>
+<span id="cb46-4"><a href="#cb46-4" tabindex="-1"></a>  <span class="at">reporting_level =</span> <span class="fu">c</span>(<span class="st">&quot;national&quot;</span>, <span class="st">&quot;urban&quot;</span>, <span class="st">&quot;national&quot;</span>),</span>
+<span id="cb46-5"><a href="#cb46-5" tabindex="-1"></a>  <span class="at">pop =</span> <span class="fu">c</span>(<span class="fl">34e6</span>, <span class="fl">12e6</span>, <span class="fl">52e6</span>)</span>
+<span id="cb46-6"><a href="#cb46-6" tabindex="-1"></a>)</span>
+<span id="cb46-7"><a href="#cb46-7" tabindex="-1"></a></span>
+<span id="cb46-8"><a href="#cb46-8" tabindex="-1"></a>p_pop <span class="ot">&lt;-</span> <span class="st">&quot;inputs/population.qs&quot;</span></span>
+<span id="cb46-9"><a href="#cb46-9" tabindex="-1"></a></span>
+<span id="cb46-10"><a href="#cb46-10" tabindex="-1"></a><span class="co"># Validates uniqueness by default and writes PK to sidecar</span></span>
+<span id="cb46-11"><a href="#cb46-11" tabindex="-1"></a><span class="co"># Note: `st_save(..., pk = ...)` validates the keys against the provided data</span></span>
+<span id="cb46-12"><a href="#cb46-12" tabindex="-1"></a><span class="co"># and persists the `pk` element into the artifact&#39;s sidecar (stmeta/).</span></span>
+<span id="cb46-13"><a href="#cb46-13" tabindex="-1"></a><span class="fu">st_save</span>(pop, p_pop, <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>), <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Saved [qs2] →
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/inputs/population.qs&#39;
+##   @ version a77160b202f068fd</code></pre>
+<p><strong>Effects</strong></p>
+<ul>
+<li>Validates that PK columns exist and are unique (unless you disable
+uniqueness).</li>
+<li>Persists <code>pk</code> into the artifact
+<strong>sidecar</strong>.</li>
+<li>Attaches <code>attr(x, &quot;stamp_pk&quot;)</code> in memory on subsequent
+<code>st_load()</code>.</li>
+</ul>
+</div>
+<div id="inspect-repair-pk-later" class="section level3">
+<h3>Inspect / repair PK later</h3>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a><span class="fu">st_inspect_pk</span>(p_pop) <span class="co"># read PK from sidecar</span></span></code></pre></div>
+<pre><code>## [1] &quot;country&quot;         &quot;year&quot;            &quot;reporting_level&quot;</code></pre>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" tabindex="-1"></a><span class="co"># If an older artifact lacks PK or you need to repair metadata, use:</span></span>
+<span id="cb50-2"><a href="#cb50-2" tabindex="-1"></a><span class="fu">st_add_pk</span>(p_pop, <span class="at">keys =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;reporting_level&quot;</span>))</span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   require_pk_on_load = &quot;FALSE&quot;
+## ✔ Loaded [qs2] ←
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/inputs/population.qs&#39;
+## ✔ Recorded primary key for &#39;inputs/population.qs&#39; --&gt; country, year,
+##   reporting_level
+## ✔ stamp options updated
+##   require_pk_on_load = &quot;FALSE&quot;</code></pre>
+</div>
+<div id="load-time-behavior-options" class="section level3">
+<h3>Load-time behavior &amp; options</h3>
+<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" tabindex="-1"></a>obj <span class="ot">&lt;-</span> <span class="fu">st_load</span>(p_pop, <span class="at">alias =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## ✔ Loaded [qs2] ←
+##   &#39;/var/folders/y8/8yc4jpc167gf18tx3w3b858m0000gp/T/RtmpwTUOez/stamp-retention-9404a7c258e/inputs/population.qs&#39;</code></pre>
+<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" tabindex="-1"></a><span class="fu">attr</span>(obj, <span class="st">&quot;stamp_pk&quot;</span>) <span class="co"># keys attached on load</span></span></code></pre></div>
+<pre><code>## $keys
+## [1] &quot;country&quot;         &quot;year&quot;            &quot;reporting_level&quot;</code></pre>
+<p>Missing PK policy:</p>
+<div class="sourceCode" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="st">&quot;require_pk_on_load&quot;</span>, <span class="at">.get =</span> <span class="cn">TRUE</span>) <span class="co"># default FALSE</span></span></code></pre></div>
+<pre><code>## [1] FALSE</code></pre>
+<div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="st">&quot;warn_missing_pk_on_load&quot;</span>, <span class="at">.get =</span> <span class="cn">TRUE</span>) <span class="co"># default TRUE</span></span></code></pre></div>
+<pre><code>## [1] TRUE</code></pre>
+<div class="sourceCode" id="cb60"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" tabindex="-1"></a><span class="co"># CI: make PK presence a hard requirement</span></span>
+<span id="cb60-2"><a href="#cb60-2" tabindex="-1"></a><span class="fu">st_opts</span>(<span class="at">require_pk_on_load =</span> <span class="cn">TRUE</span>, <span class="at">warn_missing_pk_on_load =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<pre><code>## ✔ stamp options updated
+##   require_pk_on_load = &quot;TRUE&quot;, warn_missing_pk_on_load = &quot;FALSE&quot;</code></pre>
+</div>
+<div id="why-pks-matter-joins-merges" class="section level3">
+<h3>Why PKs matter (joins &amp; merges)</h3>
+<div class="sourceCode" id="cb62"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb62-2"><a href="#cb62-2" tabindex="-1"></a>  <span class="at">country =</span> <span class="fu">c</span>(<span class="st">&quot;PER&quot;</span>, <span class="st">&quot;MEX&quot;</span>),</span>
+<span id="cb62-3"><a href="#cb62-3" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">2023</span>, <span class="dv">2022</span>),</span>
+<span id="cb62-4"><a href="#cb62-4" tabindex="-1"></a>  <span class="at">pop =</span> <span class="fu">c</span>(<span class="fl">34.5</span>, <span class="fl">126.7</span>)</span>
+<span id="cb62-5"><a href="#cb62-5" tabindex="-1"></a>)</span>
+<span id="cb62-6"><a href="#cb62-6" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">st_with_pk</span>(pop, <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>))</span>
+<span id="cb62-7"><a href="#cb62-7" tabindex="-1"></a></span>
+<span id="cb62-8"><a href="#cb62-8" tabindex="-1"></a>gdp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb62-9"><a href="#cb62-9" tabindex="-1"></a>  <span class="at">country =</span> <span class="fu">c</span>(<span class="st">&quot;PER&quot;</span>, <span class="st">&quot;MEX&quot;</span>),</span>
+<span id="cb62-10"><a href="#cb62-10" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">2023</span>, <span class="dv">2022</span>),</span>
+<span id="cb62-11"><a href="#cb62-11" tabindex="-1"></a>  <span class="at">gdp =</span> <span class="fu">c</span>(<span class="fl">0.27</span>, <span class="fl">1.26</span>)</span>
+<span id="cb62-12"><a href="#cb62-12" tabindex="-1"></a>)</span>
+<span id="cb62-13"><a href="#cb62-13" tabindex="-1"></a>gdp <span class="ot">&lt;-</span> <span class="fu">st_with_pk</span>(gdp, <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>))</span>
+<span id="cb62-14"><a href="#cb62-14" tabindex="-1"></a></span>
+<span id="cb62-15"><a href="#cb62-15" tabindex="-1"></a>merged <span class="ot">&lt;-</span> <span class="fu">merge</span>(pop, gdp, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>))</span>
+<span id="cb62-16"><a href="#cb62-16" tabindex="-1"></a><span class="fu">attr</span>(merged, <span class="st">&quot;stamp_pk&quot;</span>) <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">keys =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>)) <span class="co"># preserve grain</span></span>
+<span id="cb62-17"><a href="#cb62-17" tabindex="-1"></a>merged</span></code></pre></div>
+<pre><code>##   country year   pop  gdp
+## 1     MEX 2022 126.7 1.26
+## 2     PER 2023  34.5 0.27</code></pre>
+</div>
+<div id="catalog-corruption-safety" class="section level3">
+<h3>Catalog corruption &amp; safety</h3>
+<p>On rare occasions a catalog file can become unreadable (disk issues,
+manual edit, or process crash). The package is conservative:</p>
+<ul>
+<li><code>.st_catalog_read()</code> will error if the catalog cannot be
+parsed. You can recover by removing the corrupted catalog file (it lives
+under <code>&lt;root&gt;/&lt;state_dir&gt;/catalog.qs2</code>) and
+re-running <code>st_save()</code>; the catalog will be recreated from
+the remaining snapshot directories.</li>
+<li>Always back up the <code>catalog.qs2</code> (and artifact
+<code>versions/</code> directories) before running destructive
+operations in production.</li>
+</ul>
+<p>Example recovery steps (manual):</p>
+<ol style="list-style-type: decimal">
+<li>Move the corrupted catalog:
+<code>mv &lt;state&gt;/catalog.qs2 &lt;state&gt;/catalog.qs2.bak</code></li>
+<li>Re-run <code>st_save()</code> on a representative artifact to
+recreate the catalog.</li>
+</ol>
+<p>These steps are safe because pruning and catalog operations never
+touch the live artifact files — only the committed snapshots and the
+catalog.</p>
+<p><strong>Tips</strong></p>
+<ul>
+<li>Include <strong>all identifier columns</strong> in the PK
+(<code>country</code>, <code>year</code>, <code>reporting_level</code>,
+…). Measures are <em>not</em> part of the PK.</li>
+<li>Prefer recording PKs at write time. Post-hoc repairs are supported
+but easier to forget.</li>
+</ul>
+<hr />
+</div>
+</div>
+<div id="sidecar-metadata-quick-reference" class="section level2">
+<h2>Sidecar metadata (quick reference)</h2>
+<p>Every artifact has a JSON sidecar under sibling <code>stmeta/</code>
+with:</p>
+<ul>
+<li>Core: <code>format</code>, <code>created_at</code>,
+<code>size_bytes</code></li>
+<li>Integrity: <code>content_hash</code>, <code>code_hash</code>,
+optional <code>file_hash</code></li>
+<li>Lineage: <code>parents</code>, <code>code_label</code></li>
+<li>Tabular: <code>pk</code>, optional <code>domain</code></li>
+</ul>
+<p>Inspect:</p>
+<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" tabindex="-1"></a>side <span class="ot">&lt;-</span> <span class="fu">st_read_sidecar</span>(p_pop)</span>
+<span id="cb64-2"><a href="#cb64-2" tabindex="-1"></a><span class="fu">names</span>(side)</span></code></pre></div>
+<pre><code>##  [1] &quot;path&quot;         &quot;format&quot;       &quot;created_at&quot;   &quot;size_bytes&quot;   &quot;content_hash&quot;
+##  [6] &quot;code_hash&quot;    &quot;file_hash&quot;    &quot;code_label&quot;   &quot;parents&quot;      &quot;attrs&quot;       
+## [11] &quot;pk&quot;</code></pre>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" tabindex="-1"></a>side<span class="sc">$</span>pk</span></code></pre></div>
+<pre><code>## $keys
+## [1] &quot;country&quot;         &quot;year&quot;            &quot;reporting_level&quot;</code></pre>
+<p>Integrity checks on load (if enabled via
+<code>st_opts(verify_on_load = TRUE)</code>):</p>
+<ul>
+<li>Warn on mismatched <code>content_hash</code> (object changed).</li>
+<li>Warn on mismatched <code>file_hash</code> (file bytes changed), when
+recorded.</li>
+</ul>
+<hr />
+</div>
+<div id="recommendations-recipes" class="section level2">
+<h2>Recommendations &amp; Recipes</h2>
+<ul>
+<li><strong>Safety first</strong>: always <code>dry_run = TRUE</code> on
+large catalogs; store the plan for auditability.</li>
+<li><strong>Auto vs. manual</strong>: prefer <strong>auto
+retention</strong> for day-to-day saves; add a <strong>manual
+prune</strong> step in release or housekeeping jobs.</li>
+<li><strong>Project defaults</strong>: call
+<code>st_opts(retain_versions = ...)</code> in your project setup script
+after loading <code>stamp</code>.</li>
+<li><strong>CI</strong>: enforce <code>require_pk_on_load = TRUE</code>
+and run <code>st_prune_versions(..., dry_run = TRUE)</code> to produce a
+log before destructive steps.</li>
+<li><strong>Time windows</strong>: retention windows are based on
+<code>created_at</code> recorded at version creation; keep machine
+clocks sane on shared hosts.</li>
+</ul>
+<hr />
+</div>
+<div id="faq" class="section level2">
+<h2>FAQ</h2>
+<p><strong>Does pruning ever delete the latest version?</strong> No. The
+latest version per artifact is <strong>always</strong> protected.</p>
+<p><strong>What’s the union semantics of
+<code>list(n, days)</code>?</strong> A version is kept if it is among
+the <strong>n most recent</strong> <em>or</em> if its
+<code>created_at</code> falls within the <strong>days</strong>
+window.</p>
+<p><strong>Where are PKs stored?</strong> In each artifact’s sidecar
+JSON under sibling <code>stmeta/</code>. <code>st_load()</code>
+re-attaches them as <code>attr(x, &quot;stamp_pk&quot;)</code>.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

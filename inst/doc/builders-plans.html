@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Builders, Plans, and Rebuilds</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Builders, Plans, and Rebuilds</h1>
+
+
+
+<p>This short vignette focuses on the core concepts that enable
+reproducible, incremental rebuilding with <code>stamp</code>: builders,
+plans, and rebuilds. It complements <code>vignettes/stamp.Rmd</code> by
+isolating patterns and best practices you should follow when registering
+programmatic targets.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Use development build when interactive *and* explicitly enabled via env var.</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>dev_mode <span class="ot">&lt;-</span> (<span class="fu">Sys.getenv</span>(<span class="st">&quot;DEV_VIGNETTES&quot;</span>, <span class="st">&quot;false&quot;</span>) <span class="sc">==</span> <span class="st">&quot;true&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="cf">if</span> (dev_mode <span class="sc">&amp;&amp;</span> <span class="fu">requireNamespace</span>(<span class="st">&quot;pkgload&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  pkgload<span class="sc">::</span><span class="fu">load_all</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    <span class="at">export_all =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="at">helpers =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="at">attach_testthat =</span> <span class="cn">FALSE</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  )</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="co"># fall back to the installed package (the path CRAN, CI, and pkgdown take)</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="fu">library</span>(stamp)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span></code></pre></div>
+<div id="key-concepts" class="section level2">
+<h2>Key concepts</h2>
+<ul>
+<li><p>Builder: a function registered with
+<code>st_register_builder(path, builder_fn)</code>. Signature:
+<code>function(path, parents)</code>. It must return a list with at
+least:</p>
+<ul>
+<li><code>x</code>: the object to save</li>
+<li>optional <code>code</code>: producing function(s) used to compute
+the saved code hash</li>
+<li>optional <code>code_label</code>: a short tag used in sidecars</li>
+</ul></li>
+<li><p>Plan: the result of <code>st_plan_rebuild()</code>. The legacy
+route inspects recorded parents and artifact presence; it is not
+complete requested-calculation proof. Explicit requests below add
+declared component, semantic and execution proof.</p></li>
+<li><p>Rebuild: executing the plan with <code>st_rebuild(plan)</code>.
+<code>st_rebuild()</code> calls the registered builders and then
+<code>st_save()</code> for each produced artifact, recording new
+versions and sidecars.</p></li>
+</ul>
+</div>
+<div id="minimal-example-single-target" class="section level2">
+<h2>Minimal example (single-target)</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Suppose we have a summary target path</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>summary_path <span class="ot">&lt;-</span> <span class="st">&quot;outputs/welfare_summary.qs2&quot;</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Register a simple builder that loads parents and returns x+code</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">st_register_builder</span>(summary_path, <span class="cf">function</span>(path, parents) {</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="co"># Load welfare parents (illustrative — adapt to your parents layout)</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  welfare_paths <span class="ot">&lt;-</span> <span class="fu">vapply</span>(</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>    parents,</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>    <span class="cf">function</span>(p) <span class="fu">grepl</span>(<span class="st">&quot;welfare&quot;</span>, p<span class="sc">$</span>path),</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>    <span class="fu">logical</span>(<span class="dv">1</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  )</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  welfare_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(parents[welfare_paths], <span class="cf">function</span>(p) <span class="fu">st_load</span>(p<span class="sc">$</span>path))</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>  <span class="co"># Load macros (shared parents)</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>  cpi_tbl <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/cpi.qs2&quot;</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>  gdp_tbl <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/gdp.qs2&quot;</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>  pop_tbl <span class="ot">&lt;-</span> <span class="fu">st_load</span>(<span class="st">&quot;data/macro/population.qs2&quot;</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>  <span class="co"># call a pure worker that accepts pre-loaded inputs</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">bar</span>(welfare_list, cpi_tbl, gdp_tbl, pop_tbl)</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>    <span class="at">x =</span> out,</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>    <span class="at">code =</span> <span class="fu">list</span>(<span class="at">bar =</span> bar),</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>    <span class="at">code_label =</span> <span class="st">&quot;aggregate_welfare&quot;</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>  )</span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>})</span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a><span class="co"># Inspect plan (strict mode is conservative)</span></span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">st_plan_rebuild</span>(</span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a>  <span class="at">targets =</span> summary_path,</span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a>  <span class="at">include_targets =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a>  <span class="at">mode =</span> <span class="st">&quot;strict&quot;</span></span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a>)</span>
+<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a>plan</span>
+<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a><span class="co"># Run only if you&#39;re ready</span></span>
+<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a><span class="co"># st_rebuild(plan)</span></span></code></pre></div>
+</div>
+<div id="multi-function-code-metadata" class="section level2">
+<h2>Multi-function <code>code</code> metadata</h2>
+<p>If your target depends on multiple functions (e.g. <code>bar()</code>
+calls helpers <code>h1()</code> and <code>h2()</code>), include them
+explicitly in <code>code</code> so <code>st_save()</code> computes a
+combined hash that changes if any helper changes:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Good: include all contributing functions</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">st_save</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  x,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  summary_path,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">pk =</span> <span class="fu">c</span>(<span class="st">&quot;country&quot;</span>, <span class="st">&quot;year&quot;</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">parents =</span> parents,</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="at">code =</span> <span class="fu">list</span>(<span class="at">bar =</span> bar, <span class="at">h1 =</span> h1, <span class="at">h2 =</span> h2)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>)</span></code></pre></div>
+<p>This records producing code for save comparisons. To select work
+against current helper/constants/rules before execution, use explicit
+requests below.</p>
+</div>
+<div id="legacy-modes-strict-and-propagate" class="section level2">
+<h2>Legacy Modes: Strict And Propagate</h2>
+<ul>
+<li><code>mode = &quot;strict&quot;</code> selects immediate recorded
+parent-version mismatches.</li>
+<li><code>mode = &quot;propagate&quot;</code> also schedules their recorded
+downstream descendants.</li>
+</ul>
+<p>These modes apply when <code>requests = NULL</code>; neither
+discovers current calculation dependencies. Request-aware selection uses
+the explicit graph and rechecks each candidate after actual parent
+execution.</p>
+</div>
+<div id="tips-best-practices" class="section level2">
+<h2>Tips &amp; best practices</h2>
+<ul>
+<li>Prefer pure worker functions that accept inputs as arguments. It
+makes testing and registration easier.</li>
+<li>Register builders that use the <code>parents</code> argument; avoid
+global state when possible.</li>
+<li>Include helper functions in <code>code</code> metadata so any
+relevant change invalidates dependent artifacts.</li>
+<li>Keep builders deterministic and side-effect free (don’t write inside
+builder; instead return <code>x</code> and let <code>st_rebuild()</code>
+call <code>st_save()</code>).</li>
+</ul>
+</div>
+<div id="try-it-locally" class="section level2">
+<h2>Try it locally</h2>
+<p>To try the examples interactively, set <code>eval = TRUE</code> in
+the setup chunk and run examples inside an interactive R session. Use a
+short <code>root_dir</code> to avoid Windows PATH length issues.</p>
+</div>
+<div id="appendix-example-plan-interpretation" class="section level2">
+<h2>Appendix: example plan interpretation</h2>
+<p>A plan is a data frame with path, level and reason columns.
+Request-aware plans also carry request/decision/receipt fields and
+preview state. Inspect the rows, but regenerate the plan after changing
+recipes instead of editing its internals.</p>
+<p>Example (pseudo-inspection):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">st_plan_rebuild</span>(<span class="at">targets =</span> summary_path, <span class="at">include_targets =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co"># Show targets that are stale</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>plan[<span class="fu">c</span>(<span class="st">&quot;path&quot;</span>, <span class="st">&quot;reason&quot;</span>)]</span></code></pre></div>
+</div>
+<div id="request-aware-execution" class="section level2">
+<h2>Request-Aware Execution</h2>
+<p>A request declares exact parent pins, physical format, semantic
+metadata and result-affecting component digests. Stamp canonicalizes
+paths/order and validates retained bytes. The caller must declare every
+known helper, constant and rule; stamp does not discover hidden closure
+dependencies. Source SHA/label alone is not complete proof. Optional
+<code>audit</code> identities do not affect request equality.</p>
+<p>This runnable root example hashes actual code formals/body under the
+caller’s <code>r-formals-body-v1</code> contract. Constants use a
+fixed-order named list with exact R types (<code>r-values-v1</code>).
+The builder invokes that same calculation.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">library</span>(stamp)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">local</span>({</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  root <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;stamp-request-&quot;</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="fu">dir.create</span>(root)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="fu">on.exit</span>(<span class="fu">unlink</span>(root, <span class="at">recursive =</span> <span class="cn">TRUE</span>), <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  alias <span class="ot">&lt;-</span> <span class="fu">basename</span>(root)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="fu">st_init</span>(root, <span class="at">alias =</span> alias, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  old <span class="ot">&lt;-</span> <span class="fu">st_opts</span>(<span class="at">.get =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="fu">on.exit</span>(<span class="fu">suppressMessages</span>(<span class="fu">do.call</span>(st_opts, old)), <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;content&quot;</span>, <span class="at">retain_versions =</span> <span class="cn">Inf</span>, <span class="at">meta_format =</span> <span class="st">&quot;json&quot;</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>  seed <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>  offset <span class="ot">&lt;-</span> <span class="dv">2</span><span class="dt">L</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>  helper <span class="ot">&lt;-</span> <span class="cf">function</span>(x, offset) x <span class="sc">+</span> offset</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>  calculate <span class="ot">&lt;-</span> <span class="cf">function</span>() <span class="fu">helper</span>(seed, offset)</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  component <span class="ot">&lt;-</span> <span class="cf">function</span>(value, schema) {</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">hash =</span> <span class="fu">st_hash_obj</span>(value), <span class="at">algorithm =</span> <span class="st">&quot;siphash13&quot;</span>, <span class="at">schema =</span> schema)</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  }</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  code_record <span class="ot">&lt;-</span> <span class="cf">function</span>(fun) <span class="fu">list</span>(<span class="at">formals =</span> <span class="fu">formals</span>(fun), <span class="at">body =</span> <span class="fu">body</span>(fun))</span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>  request <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>    <span class="at">schema =</span> <span class="dv">1</span><span class="dt">L</span>, <span class="at">path =</span> <span class="fu">file.path</span>(root, <span class="st">&quot;requested.rds&quot;</span>),</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>    <span class="at">root =</span> <span class="cn">TRUE</span>, <span class="at">parents =</span> <span class="fu">list</span>(),</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>    <span class="at">required_components =</span> <span class="fu">c</span>(<span class="st">&quot;calculation&quot;</span>, <span class="st">&quot;helper&quot;</span>, <span class="st">&quot;constants&quot;</span>),</span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a>    <span class="at">components =</span> <span class="fu">list</span>(</span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a>      <span class="at">calculation =</span> <span class="fu">component</span>(<span class="fu">code_record</span>(calculate), <span class="st">&quot;r-formals-body-v1&quot;</span>),</span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a>      <span class="at">helper =</span> <span class="fu">component</span>(<span class="fu">code_record</span>(helper), <span class="st">&quot;r-formals-body-v1&quot;</span>),</span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a>      <span class="at">constants =</span> <span class="fu">component</span>(<span class="fu">list</span>(<span class="at">seed =</span> seed, <span class="at">offset =</span> offset), <span class="st">&quot;r-values-v1&quot;</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a>    ),</span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a>    <span class="at">semantic_schema =</span> <span class="fu">list</span>(<span class="at">rule =</span> <span class="fu">list</span>(</span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a>      <span class="at">type =</span> <span class="st">&quot;character&quot;</span>, <span class="at">shape =</span> <span class="st">&quot;scalar&quot;</span>, <span class="at">required =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a>      <span class="at">nullable =</span> <span class="cn">FALSE</span>, <span class="at">allow_na =</span> <span class="cn">FALSE</span></span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a>    )),</span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a>    <span class="at">semantic =</span> <span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;add-v1&quot;</span>), <span class="at">format =</span> <span class="st">&quot;rds&quot;</span></span>
+<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a>  )</span>
+<span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a>  builder <span class="ot">&lt;-</span> <span class="cf">function</span>(path, parents) {</span>
+<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">x =</span> <span class="fu">calculate</span>(), <span class="at">metadata =</span> <span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;add-v1&quot;</span>))</span>
+<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a>  }</span>
+<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a>  plan <span class="ot">&lt;-</span> <span class="fu">st_plan_rebuild</span>(request<span class="sc">$</span>path, <span class="at">include_targets =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a>    <span class="at">requests =</span> <span class="fu">list</span>(request))</span>
+<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a>  plan[<span class="fu">c</span>(<span class="st">&quot;decision&quot;</span>, <span class="st">&quot;reason&quot;</span>)]</span>
+<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a>  <span class="fu">st_rebuild</span>(plan, <span class="at">rebuild_fun =</span> builder, <span class="at">dry_run =</span> <span class="cn">TRUE</span>) <span class="co"># no invocation/writes</span></span>
+<span id="cb5-41"><a href="#cb5-41" tabindex="-1"></a>  <span class="fu">st_rebuild</span>(plan, <span class="at">rebuild_fun =</span> builder)</span>
+<span id="cb5-42"><a href="#cb5-42" tabindex="-1"></a>  <span class="fu">st_execution_info</span>(request<span class="sc">$</span>path, <span class="at">alias =</span> alias)[<span class="fu">c</span>(<span class="st">&quot;state&quot;</span>, <span class="st">&quot;receipt_id&quot;</span>)]</span>
+<span id="cb5-43"><a href="#cb5-43" tabindex="-1"></a>  repeat_plan <span class="ot">&lt;-</span> <span class="fu">st_plan_rebuild</span>(request<span class="sc">$</span>path, <span class="at">include_targets =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-44"><a href="#cb5-44" tabindex="-1"></a>    <span class="at">requests =</span> <span class="fu">list</span>(request))</span>
+<span id="cb5-45"><a href="#cb5-45" tabindex="-1"></a>  <span class="fu">st_rebuild</span>(repeat_plan, <span class="at">rebuild_fun =</span> builder) <span class="co"># satisfied: skip, no writes</span></span>
+<span id="cb5-46"><a href="#cb5-46" tabindex="-1"></a>})</span>
+<span id="cb5-47"><a href="#cb5-47" tabindex="-1"></a><span class="co">#&gt; ✔ stamp options updated</span></span>
+<span id="cb5-48"><a href="#cb5-48" tabindex="-1"></a><span class="co">#&gt;   versioning = &quot;content&quot;, retain_versions = &quot;Inf&quot;, meta_format = &quot;json&quot;</span></span></code></pre></div>
+<p>Non-roots use <code>root = FALSE</code> and
+<code>parents = list(list(path = ..., version_id = ...))</code> with
+validated persisted byte references. A NULL pin is permitted only for an
+explicit selected parent recipe; it resolves before the child executes.
+Supply an unnamed request list with unique normalized paths, including
+each target when <code>include_targets = TRUE</code>.</p>
+<p>Plans show run/skip/blocked candidates but are not execution records.
+Rebuild revalidates after actual parent results.
+<code>st_is_stale(request = ...)</code> raises
+<code>stamp_blocked_request</code> on blocked proof, rather than
+reporting currentness.
+<code>st_should_save(request = ..., x = result)</code> only compares
+supplied results for saving; neither it nor an unchanged raw save proves
+a builder executed.</p>
+<div id="retained-output-and-failures" class="section level3">
+<h3>Retained Output And Failures</h3>
+<p>After A1 becomes A2, B must actually execute against A2. Equal
+sanitized content, producing code, complete component proof, semantic
+schema/values and format allow B to retain B1 with a new execution
+receipt binding A2. Original B1 sidecars/A1 provenance stay unchanged; C
+rechecks and skips against the same B1. Changed B component or semantic
+proof creates a new version even for equal result data. A fully
+satisfied repeat creates neither a version nor an execution receipt.</p>
+<p>Deterministic failures require both changed input/component proof and
+<code>request$review = list(outcome_id = &lt;governing failure ID&gt;)</code>.
+Review alone, source audit or semantic/format-only edits do not permit
+recovery. Blocked observations do not replace actual failures. External
+failures permit one attempt on the next analyst-started rebuild; unknown
+actual failures stay blocked. Builder errors may declare
+<code>stamp_deterministic_failure</code> or
+<code>stamp_external_failure</code>. Missing builder registration is a
+recoverable configuration block, not an actual unknown execution
+failure. No Force or automatic retry is provided.</p>
+<p><code>st_record_outcome()</code> records only failed/blocked facts,
+never success. <code>st_execution_info()</code> and pinned sidecar reads
+are data-free (byte checksum streaming is allowed), and explicit IDs
+never fall back to current metadata. Committed references protect
+outputs, effective inputs and original retained ancestry from pruning;
+inspect <code>st_prune_versions(..., dry_run = TRUE)</code> first. These
+are serial isolated-execution guarantees, not SMB atomicity, multiwriter
+safety or cryptographic authenticity.</p>
+</div>
+</div>
+<div id="typed-semantic-history" class="section level2">
+<h2>Typed Semantic History</h2>
+<p>Descriptors declare type, shape, required, nullable and allow_na.
+Integers and doubles, optional absence, NULL, typed NA and empty vectors
+remain distinct. Scalar means length one; vector permits zero or more
+values. Classed/nested values, NaN and infinities are rejected. The
+following example needs QS2 for the <code>both</code> sidecar mode.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">library</span>(stamp)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">local</span>({</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  root <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;stamp-metadata-&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="fu">dir.create</span>(root)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="fu">on.exit</span>(<span class="fu">unlink</span>(root, <span class="at">recursive =</span> <span class="cn">TRUE</span>), <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  alias <span class="ot">&lt;-</span> <span class="fu">basename</span>(root)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="fu">st_init</span>(root, <span class="at">alias =</span> alias, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  old <span class="ot">&lt;-</span> <span class="fu">st_opts</span>(<span class="at">.get =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="fu">on.exit</span>(<span class="fu">suppressMessages</span>(<span class="fu">do.call</span>(st_opts, old)), <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="fu">st_opts</span>(<span class="at">versioning =</span> <span class="st">&quot;content&quot;</span>, <span class="at">retain_versions =</span> <span class="cn">Inf</span>, <span class="at">meta_format =</span> <span class="st">&quot;both&quot;</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  schema <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>    <span class="at">count =</span> <span class="fu">list</span>(<span class="at">type =</span> <span class="st">&quot;integer&quot;</span>, <span class="at">shape =</span> <span class="st">&quot;scalar&quot;</span>, <span class="at">required =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>      <span class="at">nullable =</span> <span class="cn">FALSE</span>, <span class="at">allow_na =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>    <span class="at">weights =</span> <span class="fu">list</span>(<span class="at">type =</span> <span class="st">&quot;double&quot;</span>, <span class="at">shape =</span> <span class="st">&quot;vector&quot;</span>, <span class="at">required =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>      <span class="at">nullable =</span> <span class="cn">TRUE</span>, <span class="at">allow_na =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>  )</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>  first <span class="ot">&lt;-</span> <span class="fu">st_save</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="st">&quot;typed.rds&quot;</span>, <span class="at">alias =</span> alias, <span class="at">verbose =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>    <span class="at">metadata =</span> <span class="fu">list</span>(<span class="at">count =</span> <span class="dv">1</span><span class="dt">L</span>, <span class="at">weights =</span> <span class="fu">numeric</span>(), <span class="at">note =</span> <span class="st">&quot;first&quot;</span>),</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>    <span class="at">semantic_schema =</span> schema)</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>  second <span class="ot">&lt;-</span> <span class="fu">st_save</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="st">&quot;typed.rds&quot;</span>, <span class="at">alias =</span> alias, <span class="at">verbose =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>    <span class="at">metadata =</span> <span class="fu">list</span>(<span class="at">count =</span> <span class="dv">1</span><span class="dt">L</span>, <span class="at">weights =</span> <span class="cn">NULL</span>, <span class="at">note =</span> <span class="st">&quot;second&quot;</span>),</span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>    <span class="at">semantic_schema =</span> schema)</span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>  <span class="fu">st_read_sidecar</span>(<span class="st">&quot;typed.rds&quot;</span>, alias, first<span class="sc">$</span>version_id)<span class="sc">$</span>weights <span class="co"># numeric(0)</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>  <span class="fu">st_read_sidecar</span>(<span class="st">&quot;typed.rds&quot;</span>, alias, second<span class="sc">$</span>version_id)<span class="sc">$</span>weights <span class="co"># NULL</span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a>  same <span class="ot">&lt;-</span> <span class="fu">st_save</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="st">&quot;typed.rds&quot;</span>, <span class="at">alias =</span> alias, <span class="at">verbose =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a>    <span class="at">metadata =</span> <span class="fu">list</span>(<span class="at">count =</span> <span class="dv">1</span><span class="dt">L</span>, <span class="at">weights =</span> <span class="cn">NULL</span>, <span class="at">note =</span> <span class="st">&quot;description edit&quot;</span>),</span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a>    <span class="at">semantic_schema =</span> schema)</span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a>  same[<span class="fu">c</span>(<span class="st">&quot;skipped&quot;</span>, <span class="st">&quot;version_id&quot;</span>)] <span class="co"># descriptions are not rewritten</span></span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a>  <span class="fu">st_execution_info</span>(<span class="st">&quot;typed.rds&quot;</span>, <span class="at">alias =</span> alias)<span class="sc">$</span>state <span class="co"># raw saves: absent</span></span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a>})</span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="co">#&gt; ✔ stamp options updated</span></span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt;   versioning = &quot;content&quot;, retain_versions = &quot;Inf&quot;, meta_format = &quot;both&quot;</span></span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co">#&gt; [1] &quot;absent&quot;</span></span></code></pre></div>
+<p>Semantic/schema changes create immutable versions even for equal
+data; descriptive-only unchanged saves are ignored. JSON/QS2/both
+preserve declared types; contradictory modern sidecars block. Legacy
+descriptive lists are not reinterpreted. Modern metadata names must be
+unique and cannot collide with stamp-owned names such as path, format,
+parents, attrs or execution.</p>
+<p>Pinned <code>st_read_sidecar(version_id = ...)</code> errors on
+missing required historical proof instead of substituting current
+metadata, without loading artifact data. <code>st_load_version()</code>
+uses the physical format recorded in the exact snapshot when metadata
+are available, even if it overrides the extension or current format.
+Legacy compatibility permits extension/default data recovery when
+metadata are unavailable. This neither repairs metadata nor certifies
+execution proof; any readable modern marker requires strict pinned
+metadata validation.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
